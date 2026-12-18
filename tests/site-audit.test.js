@@ -59,11 +59,12 @@ test('helpers DOM singular e plural permanecem distintos',()=>{
  assert.doesNotMatch(js,/\$\$\$/,'referência com três cifrões não existe no helper DOM');
 });
 
+
 test('orbe pulsante central permanece removido do palco 3D e halos do hero ficam ocultos',()=>{
  const marker=html.indexOf('/* Removido o grande orbe central');
  const next=html.indexOf('function makeSanrioFriend',marker);
  assert.ok(marker>=0&&next>marker,'marcador de remoção do orbe central ausente');
  const gap=html.slice(marker,next);
- assert.doesNotMatch(gap,/new THREE\\.Mesh|SphereGeometry|RingGeometry|TorusGeometry/,'uma geometria decorativa voltou a ocupar o centro antes dos personagens');
- assert.match(html,/#duo\\.hero-duo:before,#duo\\.hero-duo:after,#duo\\.hero-duo \\.friend-aura\\{content:none!important;display:none!important\\}/,'pseudo-elementos e halos do hero devem permanecer desligados');
+ assert.doesNotMatch(gap,/new THREE\.Mesh|SphereGeometry|RingGeometry|TorusGeometry/,'uma geometria decorativa voltou a ocupar o centro antes dos personagens');
+ assert.match(html,/#duo\.hero-duo:before,#duo\.hero-duo:after,#duo\.hero-duo \.friend-aura\{content:none!important;display:none!important\}/,'pseudo-elementos e halos do hero devem permanecer desligados');
 });
