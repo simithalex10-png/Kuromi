@@ -44,3 +44,15 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b68
 @media(max-width:760px){.shell{width:calc(100% - 24px)}main{padding:20px 0 105px}.topbar{height:66px}.hero{min-height:0;border-radius:27px;padding:22px 18px 17px}.hero h1{font-size:clamp(34px,9vw,48px)}.hero .cta{font-size:12px;padding:12px 15px}.life-friends{border-radius:24px}.living-friend{min-height:205px;padding:10px 7px}.living-friend img{height:145px}.grid{gap:10px}.place{min-height:154px;padding:15px;border-radius:20px}.place .emoji{font-size:28px;margin-bottom:9px}.section-head{margin-top:29px}.bottom-nav{width:calc(100% - 12px);gap:2px;padding:5px;border-radius:19px}.bottom-nav button{font-size:8px;min-height:46px}.bottom-nav button span{font-size:17px}.music-card,.music-miku-feature{border-radius:22px;padding:16px}.dialogue{padding:18px}}
 @media(max-width:390px){.shell{width:calc(100% - 18px)}.top-actions{gap:4px}.soft{font-size:10px;padding:8px}.bottom-nav{width:calc(100% - 8px)}.bottom-nav button{font-size:7px}.bottom-nav button span{font-size:16px}.life-pair{gap:8px}.living-friend img{height:128px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Mobile navigation: eight destinations remain visible without microscopic labels. */
+@media(max-width:600px){
+ .bottom-nav{width:calc(100% - 18px);max-width:560px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px;border-radius:20px;bottom:calc(7px + env(safe-area-inset-bottom))}
+ .bottom-nav button{min-width:0;min-height:43px;padding:5px 3px;font-size:9px;line-height:1.15;white-space:nowrap}
+ .bottom-nav button span{font-size:17px;margin-bottom:2px}
+ body{padding-bottom:132px}
+}
+@media(max-width:350px){
+ .bottom-nav button{font-size:8px}
+ .bottom-nav button span{font-size:16px}
+}
