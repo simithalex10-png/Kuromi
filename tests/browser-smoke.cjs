@@ -66,12 +66,33 @@ function serve(){
   await page.locator('#cameraStart').click();
   await page.waitForFunction(()=>document.getElementById('particleVideo')?.videoWidth>0,null,{timeout:10000});
   await page.locator('#cameraStop').click();
+  await page.locator('[data-go="stories"]').first().evaluate(el=>el.click());
+  const storyIds=await page.locator('[data-story]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.story))]);
+  for(const story of storyIds){
+   await page.locator('[data-story="'+story+'"]').click();
+   await page.waitForFunction(()=>document.getElementById('story')?.classList.contains('active')&&document.getElementById('stitle')?.textContent.trim().length>0,null,{timeout:3000});
+   await page.locator('[data-go="stories"]').first().evaluate(el=>el.click());
+  }
+  await page.locator('[data-go="world"]').first().evaluate(el=>el.click());
+  const worldCharacters=await page.locator('[data-world-character]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.worldCharacter))]);
+  for(const character of worldCharacters){
+   await page.locator('[data-world-character="'+character+'"]').click();
+   assert.equal(await page.locator('[data-world-character="'+character+'"]').evaluate(el=>el.classList.contains('active')),true,'Personagem do mundo não selecionada: '+character);
+  }
   await page.locator('[data-go="games"]').first().evaluate(el=>el.click());
+  const playCharacters=await page.locator('[data-play-character]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.playCharacter))]);
+  for(const character of playCharacters){
+   await page.locator('[data-play-character="'+character+'"]').click();
+   assert.equal(await page.locator('[data-play-character="'+character+'"]').evaluate(el=>el.classList.contains('active')),true,'Personagem do arcade não selecionada: '+character);
+  }
   for(const game of ['dressup','quiz']){
    await page.locator('[data-game-open="'+game+'"]').click();
    assert.equal(await page.locator(game==='dressup'?'#dressupGame':'#quizGame').isVisible(),true,'Minijogo não abriu: '+game);
   }
   await page.locator('[data-go="album"]').first().evaluate(el=>el.click());
+  await page.locator('[data-album-photo]').first().click();
+  assert.equal(await page.locator('#albumViewer').isVisible(),true,'Visualizador de fotos não abriu');
+  await page.locator('#albumClose').click();
   for(const tab of ['photos','memes','collections']){
    await page.locator('[data-album-tab="'+tab+'"]').click();
    assert.equal(await page.locator('#album-'+tab).isVisible(),true,'Aba do álbum não abriu: '+tab);
@@ -89,6 +110,6 @@ function serve(){
   assert.equal(await page.locator('#sl-panel-museum').isVisible(),true,'Aba Museu não abriu');
   assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
   assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
-  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
+  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(error=>{console.error(error);process.exitCode=1});
