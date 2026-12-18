@@ -1,0 +1,1 @@
+{"name":"Sanrio Life","short_name":"Sanrio Life","description":"Um pequeno universo interativo de histórias, jogos e amizades.","lang":"pt-BR","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#fff5f9","theme_color":"#fff0f7","icons":[{"src":"assets/sanrio-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
