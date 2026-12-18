@@ -4,3 +4,28 @@
 .sl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sl-card{min-width:0}.sl-card-title{font-weight:900;color:#62496a;margin-bottom:12px}.sl-card-title small{display:block;font-weight:500;color:#9b879f;font-size:11px;margin-top:3px}.sl-friend,.sl-item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #f5edf4;font-size:12px}.sl-friend b{color:#bd6e9c}.sl-item{flex-direction:column;gap:3px}.sl-item small{color:#9b879f}.sl-quest{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #f5edf4}.sl-quest b,.sl-quest small{display:block}.sl-quest b{font-size:13px}.sl-quest small{font-size:11px;color:#9b879f;margin-top:3px}.sl-quest button,.sl-actions button{border:0;border-radius:12px;padding:10px 12px;background:#fff0f6;color:#9e527e;font-weight:800;font-size:11px;white-space:nowrap}.sl-quest button:disabled{background:#edf7ef;color:#57956b}.sl-quest.is-done{opacity:.72}.sl-actions{display:flex;flex-wrap:wrap;gap:8px}.sl-actions button:last-child{background:#f5f1f6;color:#817287}.sl-muted,.sl-footnote{color:#98899b;font-size:12px;line-height:1.6}.sl-footnote{text-align:center;padding:8px 12px 20px}
 @media(max-width:620px){.sl-grid{grid-template-columns:1fr}.sl-profile,.sl-card{padding:15px;border-radius:18px}.sl-profile-head h2{font-size:18px}.sl-wallet{font-size:12px;padding:8px}.sl-quest{align-items:flex-start}.sl-quest button{padding:9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.sl-track i{transition:none}}
+
+/* Sanrio Life expanded systems */
+.sl-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:thin}
+.sl-tabs button,.sl-decor button{border:1px solid #f0dfeb;background:#fff;border-radius:14px;padding:11px 14px;color:#805a79;font-weight:800;font-size:12px;white-space:nowrap}
+.sl-tabs button.active{background:#fbe4ef;border-color:#edbfd5;color:#a34f7b}
+.sl-panel{display:none;background:#fffdfd;border:1px solid #f0e2ee;border-radius:22px;padding:18px;margin:10px 0 18px}
+.sl-panel.active{display:block;animation:sl-in .22s ease}
+.sl-panel h2{color:#60466a;font-size:20px;margin:0 0 6px}.sl-panel>p{font-size:12px;color:#9b879f;line-height:1.5}
+.sl-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.sl-destinations button{min-height:116px;border:1px solid #f2e3ee;border-radius:18px;background:linear-gradient(145deg,#fff8fb,#fff);padding:14px;text-align:left;color:#654d6b;display:flex;flex-direction:column;gap:5px;box-shadow:0 7px 18px #754d7210}
+.sl-destinations button:active{transform:scale(.98)}.sl-destinations span{font-size:27px}.sl-destinations b{font-size:13px}.sl-destinations small{font-size:10px;color:#a28ca4}
+.sl-room{height:190px;border:1px solid #f0e0ee;border-radius:18px;display:grid;place-items:center;margin:14px 0;overflow:hidden;background:linear-gradient(135deg,#e7f4ff,#fff1f7);transition:background .25s}
+.sl-room>div{font-size:29px;line-height:1.7;text-align:center;filter:drop-shadow(0 5px 6px #8a638522)}
+.sl-decor{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.sl-decor button{font-size:11px;padding:10px}
+.sl-museum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.sl-museum article{display:flex;flex-direction:column;gap:7px;padding:14px;border-radius:17px;border:1px solid #f0e3ef;background:#fff9fc}
+.sl-museum article>span{font-size:34px}.sl-museum b{font-size:14px;color:#684e6d}.sl-museum small{font-size:11px;line-height:1.45;color:#9b879f;min-height:32px}
+.sl-museum button,#sl-photo-save,.sl-actions button{border:0;border-radius:12px;padding:10px;background:#fce9f2;color:#995779;font-size:11px;font-weight:800}
+#sl-photo-canvas{display:block;width:100%;height:auto;border-radius:16px;border:1px solid #f0e1ed;margin:12px 0}
+.sl-photo-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.sl-photo-gallery img{width:100%;border-radius:12px;border:1px solid #f0e1ed}
+.sl-panel .sl-actions{margin-top:12px}.sl-footnote{padding:14px;text-align:center}
+@keyframes sl-in{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:620px){.sl-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-museum{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-panel{padding:14px}.sl-destinations button{min-height:108px;padding:11px}.sl-tabs button{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.sl-panel.active{animation:none}}
