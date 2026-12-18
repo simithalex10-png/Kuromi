@@ -104,12 +104,19 @@ function serve(){
   }
   await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
   assert.equal(await page.locator('#sanrio-life-view').isVisible(),true,'Sanrio Life não abriu');
-  await page.locator('[data-life-tab="home"]').click();
-  assert.equal(await page.locator('#sl-panel-home').isVisible(),true,'Aba Minha casa não abriu');
-  await page.locator('[data-life-tab="museum"]').click();
-  assert.equal(await page.locator('#sl-panel-museum').isVisible(),true,'Aba Museu não abriu');
+  for(const tab of ['city','home','museum','photo','arcade']){
+   await page.locator('[data-life-tab="'+tab+'"]').click();
+   assert.equal(await page.locator('#sl-panel-'+tab).isVisible(),true,'Aba Sanrio Life não abriu: '+tab);
+  }
+  await page.locator('#sl-cafe-start').click();
+  assert.ok(await page.locator('#sl-game-stage [data-cafe]').count()>0,'Cafeteria não iniciou');
+  await page.locator('#sl-rhythm-start').click();
+  await page.locator('#sl-rhythm-ready').click();
+  assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
+  await page.locator('#sl-fashion-start').click();
+  assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
   assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
   assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
-  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
+  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',lifeTabs:5,lifeArcadeGames:3,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(error=>{console.error(error);process.exitCode=1});
