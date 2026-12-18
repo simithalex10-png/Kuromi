@@ -80,9 +80,7 @@ function serve(){
      threeRenderer.domElement.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
      return {status:document.getElementById('threeStatus').textContent,waveUntil:friend.userData.waveUntil,elapsed:threeClock.elapsedTime};
     },name);
-    assert.match(interaction.status,new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
-  if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
-  else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');')),'Toque no personagem 3D não acionou a interação: '+name);
+    assert.ok(interaction.status.includes(name),'Toque no personagem 3D não acionou a interação: '+name);
     assert.ok(interaction.waveUntil>interaction.elapsed,'Personagem não iniciou a animação de aceno: '+name);
    }
   }else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
