@@ -34,3 +34,12 @@
 .sl-weather-controls>b{font-size:11px;color:#8f6687}.sl-weather-controls>div{display:flex;gap:7px;flex-wrap:wrap}
 .sl-weather-controls button{border:1px solid #efdeeb;border-radius:11px;background:#fff;padding:9px 11px;color:#805a79;font-size:11px;font-weight:800}
 #sl-panel-city:has(.sl-weather-controls) h2{color:inherit}
+
+.sl-arcade-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.sl-arcade-games article{display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #f0e3ef;border-radius:17px;background:#fff9fc}
+.sl-arcade-games article>span{font-size:30px}.sl-arcade-games b{font-size:13px;color:#674d6c}.sl-arcade-games small{font-size:10px;color:#9b879f;min-height:28px}
+.sl-arcade-games button,.sl-game-stage button{border:0;border-radius:11px;padding:10px;background:#fce9f2;color:#995779;font-size:11px;font-weight:800}
+.sl-game-stage{min-height:130px;padding:16px;border-radius:17px;background:linear-gradient(135deg,#fff3f8,#f4efff);text-align:center;color:#674d6c}
+.sl-game-stage h3{margin:4px 0 8px;font-size:17px}.sl-game-stage p{font-size:12px}.sl-game-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.sl-game-options button{font-size:12px}.sl-rhythm-seq{font-size:22px;letter-spacing:2px}
+@media(max-width:620px){.sl-arcade-games{grid-template-columns:1fr}.sl-arcade-games article{display:grid;grid-template-columns:42px 1fr auto;align-items:center}.sl-arcade-games article>span{grid-row:span 2}.sl-arcade-games small{min-height:0}}
