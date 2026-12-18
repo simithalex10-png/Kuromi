@@ -1,26 +1,60 @@
 # Kuromi & My Melody · Nosso mundinho
 
-Experiência interativa em português, feita em HTML, CSS e JavaScript, preparada para GitHub Pages.
+Experiência interativa em português, feita em HTML, CSS e JavaScript e publicada no GitHub Pages.
 
-## O que já está implementado
-- Tela inicial com espaço para as imagens das duas personagens.
-- Mapa navegável com seis ambientes temáticos.
-- Experiências com diálogos e escolhas em cada ambiente.
-- Quatro histórias interativas com decisões e capítulos.
-- Correio mágico com mensagem especial.
-- Leitura de fala opcional pelo recurso de voz do navegador. Essa voz é sintética e **não** representa a dublagem oficial.
-- Layout responsivo para celular e computador.
-- Respeito à preferência do sistema por movimento reduzido.
+## O que existe no projeto
 
-## Adicionar as imagens das personagens
-Crie uma pasta chamada `assets` na raiz e adicione:
-- `assets/kuromi.png`
-- `assets/my-melody.png`
+- Tela inicial responsiva com Kuromi e My Melody.
+- Mapa com ambientes temáticos, diálogos e escolhas.
+- Histórias interativas com capítulos e decisões.
+- Mundo 2D navegável, personagens selecionáveis e interações.
+- Ateliê com cenário 3D procedural, personagens animados, câmera orbital por toque/arraste e objetos com gravidade e colisão simples.
+- Experiência de partículas com câmera, processada localmente no navegador.
+- Jogos de memória, reflexos, busca, confeitaria, quiz e criação de looks.
+- Sanrio Life com moedas, XP, amizades, inventário, missões diárias, casa, museu, minijogos e álbum.
+- Salvamento local no navegador por `localStorage`; não existe sincronização entre aparelhos ou conta de usuário.
+- Service worker com atualização de recursos pela rede e fallback de cache quando estiver offline.
 
-Use as imagens fornecidas pelo projeto, preferencialmente PNG com fundo transparente e boa resolução. A tela inicial já aponta para esses caminhos. Se os arquivos ainda não estiverem presentes, aparece uma orientação no lugar da arte.
+## Personagens e imagens
 
-## Publicar
-No GitHub, abra **Settings → Pages → Deploy from a branch** e selecione a branch desejada e a pasta `/(root)`. Para publicar a versão revisada, primeiro revise e integre a branch `feat/kuromi-melody-world` à `main`.
+As ilustrações 2D usadas pelo site são carregadas dos endereços públicos de imagens do site corporativo da Sanrio. O navegador apresenta uma arte alternativa caso uma imagem externa não carregue. O cenário 3D usa modelos procedurais originais feitos com geometria do Three.js, não arquivos 3D oficiais.
 
-## Observações
-O projeto não contém nem simula vozes oficiais. A utilização de gravações de dublagem depende de autorização/licenciamento. A fala opcional atual utiliza a síntese de voz disponível no navegador.
+Os personagens e marcas pertencem aos respectivos titulares. O repositório não concede licença para uso comercial ou redistribuição das imagens oficiais.
+
+## Executar localmente
+
+Com Node.js instalado, na raiz do repositório:
+
+```bash
+node --check js/sanrio-core.js
+node --check sw.js
+node --test tests/*.test.js
+```
+
+Para abrir no navegador, inicie um servidor estático:
+
+```bash
+python -m http.server 8000
+```
+
+Depois acesse `http://localhost:8000`.
+
+## Teste de navegador
+
+O smoke test usa Playwright e Chromium em viewport de iPhone:
+
+```bash
+npm install --no-save playwright
+npx playwright install --with-deps chromium
+node tests/browser-smoke.cjs
+```
+
+A automação cobre navegação, telas, histórias, minijogos, Sanrio Life, interações do cenário 3D e persistência após recarregar. Ela não substitui a validação em Safari/iPhone físico, especialmente para câmera, gestos e desempenho gráfico.
+
+## Publicação
+
+O site é publicado automaticamente pela GitHub Action **Publish Kuromi site** quando há atualização na branch `main`.
+
+Site: https://simithalex10-png.github.io/Kuromi/
+
+Acompanhe as verificações na aba **Actions** do repositório.
