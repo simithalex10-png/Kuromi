@@ -41,7 +41,7 @@ function build(){
 if(!window.THREE){$('sl3d-loading').textContent='O motor 3D não carregou. Verifique a conexão e recarregue a página.';return}
 scene=new THREE.Scene();scene.background=new THREE.Color(0xbde7f6);scene.fog=new THREE.Fog(0xbde7f6,24,48);
 camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,7,11);
-renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});}catch(error){$('sl3d-loading').style.display='grid';$('sl3d-loading').textContent='Este navegador não conseguiu iniciar o modo 3D. Tente recarregar a página ou liberar a aceleração gráfica.';return}renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x8db49c,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-7,14,8);scene.add(sun);
 island();player=buddy(0xf3c4db,0xc58be0);player.position.set(0,.15,11);scene.add(player);
 friends.forEach(f=>{const g=buddy(f.color,f.accent);g.position.set(f.x,.15,f.z);scene.add(g);npcs.push({data:f,mesh:g})});
@@ -66,5 +66,5 @@ $('sl3d-talk').addEventListener('click',talk);$('sl3d-hint').addEventListener('c
 document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go?.dataset.go==='adventure3d'){if(!ready)build();setActive(true)}else if(go&&$('adventure3d')?.classList.contains('active'))setActive(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setActive(false);else if($('adventure3d')?.classList.contains('active'))setActive(true)});
 if('ResizeObserver'in window)new ResizeObserver(resize).observe(root);else window.addEventListener('resize',resize);
-updateHud();
+life()?.subscribe?.(updateHud);updateHud();
 })();
