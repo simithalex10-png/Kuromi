@@ -238,7 +238,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];function artCheck(){if($$('#duo img').every(i=>!i.naturalWidth))$('#duo').classList.add('missing')}
-function go(id){const target=document.getElementById(id);if(!target||!target.classList.contains('view')){toast('Essa parte ainda está sendo preparada. ♡');return}$$('.view').forEach(v=>v.classList.toggle('active',v===target));window.scrollTo({top:0,behavior:'smooth'});if(id==='kitty3d')ensureKitty3D();try{sparkle()}catch(e){}}document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();go(b.dataset.go)});$('#homeBtn').onclick=()=>go('home');
+function go(id){const target=document.getElementById(id);if(!target||!target.classList.contains('view')){toast('Essa parte ainda está sendo preparada. ♡');return}$$('.view').forEach(v=>v.classList.toggle('active',v===target));window.scrollTo({top:0,behavior:'smooth'});if(id==='kitty3d')ensureKitty3D();if(id!=='garden'&&typeof pauseGardenGame==='function')pauseGardenGame();try{sparkle()}catch(e){}}document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();go(b.dataset.go)});$('#homeBtn').onclick=()=>go('home');
 const places={
 cottage:['Casinha da Melody','🏡','Um cheirinho de biscoitos acabou de sair do forno.','My Melody','Oii! Eu estava preparando um chazinho e alguns biscoitos. Quer me ajudar?',[['🍓 Preparar geleia','A cozinha ficou cheia de risadinhas e cheirinho doce. Kuromi apareceu para provar primeiro!'],['🫖 Fazer um chá','Escolhemos nossas xícaras favoritas e conversamos até a tarde ficar dourada.']]],
 room:['Quarto da Kuromi','🖤','Luzes lilás, música baixinha e um segredo.','Kuromi','Psst... você chegou na hora certa. Quer ver meu esconderijo ou escolher uma música?',[['🔐 Ver o esconderijo','Você encontrou uma caixinha de lembranças. Kuromi ficou tímida, mas deixou você olhar.'],['🎵 Escolher música','Kuromi colocou uma música animada e fez uma dancinha só para você.']]],
@@ -382,6 +382,7 @@ items.forEach(it=>it.y+=it.speed*dt/16.67);
 items=items.filter(it=>{if(Math.abs(it.x-player.x)<42&&Math.abs(it.y-player.y)<43){if(it.type==='star'){score++;$('#gardenScore').textContent='⭐ '+score+' estrelinhas'}else{score=Math.max(0,score-2);$('#gardenScore').textContent='⭐ '+score+' estrelinhas'}return false}return it.y<H+30});
 }
 function loop(now){if(!running)return;const dt=Math.min(40,now-last||16);last=now;update(dt);draw();remaining-=dt/1000;$('#gardenTime').textContent='⏱ '+Math.max(0,Math.ceil(remaining))+' segundos';if(remaining<=0){finish();return}raf=requestAnimationFrame(loop)}
+function pauseGardenGame(){if(running){running=false;cancelAnimationFrame(raf);$('#gardenMessage').textContent='A aventura foi pausada ao sair do jogo. Toque em jogar para começar novamente.';$('#gardenStart').textContent='▶ Jogar novamente'}}
 function finish(){running=false;cancelAnimationFrame(raf);$('#gardenStart').textContent='↻ Jogar novamente';$('#gardenMessage').textContent='Fim do passeio! Você conseguiu '+score+' estrelinhas. 🌸';if(score>best){best=score;try{localStorage.setItem('gardenBest',String(best))}catch(e){}$('#gardenBest').textContent='🏆 Recorde: '+best}}
 function start(){cancelAnimationFrame(raf);score=0;remaining=45;spawn=0;items=[];player.x=W/2;running=true;last=performance.now();$('#gardenScore').textContent='⭐ 0 estrelinhas';$('#gardenTime').textContent='⏱ 45 segundos';$('#gardenStart').textContent='↻ Reiniciar';$('#gardenMessage').textContent='Vai, '+playCharacters[activePlayCharacter].name+'! Pegue as estrelinhas!';hero.src=playCharacters[activePlayCharacter].img;draw();raf=requestAnimationFrame(loop)}
 $('#gardenStart').addEventListener('click',start);
@@ -389,7 +390,7 @@ function bindHold(id,key){const b=$(id);const down=e=>{e.preventDefault();keys[k
 bindHold('#gardenLeft','left');bindHold('#gardenRight','right');
 document.addEventListener('keydown',e=>{if(!$('#garden').classList.contains('active'))return;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){keys.left=true;e.preventDefault()}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){keys.right=true;e.preventDefault()}});
 document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;cancelAnimationFrame(raf);$('#gardenMessage').textContent='Pausa automática. Toque em jogar novamente para continuar.';$('#gardenStart').textContent='▶ Continuar'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;cancelAnimationFrame(raf);$('#gardenMessage').textContent='A aventura foi pausada. Toque em jogar novamente para recomeçar.';$('#gardenStart').textContent='▶ Jogar novamente'}});
 draw();
 })();
 </script></body></html>
