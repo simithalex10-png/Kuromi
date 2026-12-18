@@ -74,7 +74,7 @@ function serve(){
    for(const name of ['Hello Kitty','My Melody','Kuromi']){
     const interaction=await page.evaluate(character=>{
      const friend=threeGroup.children.find(o=>o.userData.friendName===character);
-     const point=friend.getWorldPosition(new THREE.Vector3(0,1.45,0)).project(threeCamera);
+     const point=friend.localToWorld(new THREE.Vector3(0,1.45,0)).project(threeCamera);
      const rect=threeRenderer.domElement.getBoundingClientRect();
      const x=rect.left+(point.x+1)*rect.width/2,y=rect.top+(1-point.y)*rect.height/2;
      threeRenderer.domElement.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
