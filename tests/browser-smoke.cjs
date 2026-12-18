@@ -20,7 +20,7 @@ function serve(){
  const server=serve();await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+  browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const pageErrors=[],failedLocal=[];
   page.on('pageerror',e=>pageErrors.push(e.stack||e.message));
@@ -48,11 +48,24 @@ function serve(){
    const panelState=await page.evaluate(t=>({studioActive:document.getElementById('studio')?.classList.contains('active'),panelHidden:document.getElementById('studio-'+t)?.hidden,panelClass:document.getElementById('studio-'+t)?.className,buttonActive:document.querySelector('[data-studio-tab="'+t+'"]')?.className}),tab);
    assert.equal(await page.locator('#studio-'+tab).isVisible(),true,'Aba do ateliê não abriu: '+tab+' state='+JSON.stringify(panelState)+' pageErrors='+pageErrors.join(' | '));
   }
+  await page.locator('[data-studio-tab="gallery"]').click();
+  const themes=await page.locator('[data-theme]').evaluateAll(els=>els.map(e=>e.dataset.theme));
+  for(const theme of themes){
+   await page.locator('[data-theme="'+theme+'"]').click();
+   assert.equal(await page.locator('[data-theme="'+theme+'"]').evaluate(el=>el.classList.contains('active')),true,'Tema 3D não selecionado: '+theme);
+  }
+  await page.locator('#galleryEnter').click();
+  await page.waitForFunction(()=>document.getElementById('studio-world3d')?.hidden===false,null,{timeout:3000});
   await page.locator('[data-studio-tab="world3d"]').click();
   await page.waitForTimeout(1200);
   const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
   if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
   else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  await page.locator('[data-studio-tab="particles"]').click();
+  await page.context().grantPermissions(['camera'],{origin:'http://127.0.0.1:4173'});
+  await page.locator('#cameraStart').click();
+  await page.waitForFunction(()=>document.getElementById('particleVideo')?.videoWidth>0,null,{timeout:10000});
+  await page.locator('#cameraStop').click();
   await page.locator('[data-go="games"]').first().evaluate(el=>el.click());
   for(const game of ['dressup','quiz']){
    await page.locator('[data-game-open="'+game+'"]').click();
@@ -76,6 +89,6 @@ function serve(){
   assert.equal(await page.locator('#sl-panel-museum').isVisible(),true,'Aba Museu não abriu');
   assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
   assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
-  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,studioTabs:tabs.length,three,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
+  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(error=>{console.error(error);process.exitCode=1});
