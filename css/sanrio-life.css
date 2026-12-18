@@ -29,3 +29,8 @@
 @keyframes sl-in{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:620px){.sl-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-museum{grid-template-columns:repeat(2,minmax(0,1fr))}.sl-panel{padding:14px}.sl-destinations button{min-height:108px;padding:11px}.sl-tabs button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.sl-panel.active{animation:none}}
+
+.sl-weather-controls{display:grid;gap:8px;padding:13px;margin-top:12px;border-radius:15px;background:#fff5fa}
+.sl-weather-controls>b{font-size:11px;color:#8f6687}.sl-weather-controls>div{display:flex;gap:7px;flex-wrap:wrap}
+.sl-weather-controls button{border:1px solid #efdeeb;border-radius:11px;background:#fff;padding:9px 11px;color:#805a79;font-size:11px;font-weight:800}
+#sl-panel-city:has(.sl-weather-controls) h2{color:inherit}
