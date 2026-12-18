@@ -138,6 +138,11 @@ function serve(){
   assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
   await page.locator('#sl-fashion-start').click();
   assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
+  await page.locator('[data-life-tab="photo"]').click();
+  const [photoDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#sl-photo-save').click()]);
+  assert.equal(photoDownload.suggestedFilename(),'sanrio-memory.jpg','Foto não foi exportada como JPEG comprimido.');
+  assert.equal(await page.locator('#sl-photo-gallery img').count(),1,'Foto salva não apareceu no álbum local.');
+  assert.match(await page.locator('#sl-photo-status').textContent(),/salva no álbum/i,'O estado de salvamento da foto não foi informado.');
   const beforePersist=await page.evaluate(()=>SanrioLife.getState().coins);
   await page.evaluate(()=>{SanrioLife.addCoins(7);SanrioLife.addFriendship('kitty',2)});
   await page.reload({waitUntil:'domcontentloaded'});
