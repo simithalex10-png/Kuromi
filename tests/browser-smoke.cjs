@@ -91,9 +91,13 @@ function serve(){
   await page.waitForFunction(()=>document.getElementById('worldStory')?.hidden===false,null,{timeout:3000});
   assert.ok((await page.locator('#worldStoryTitle').textContent()).trim(),'História do mundo abriu sem título');
   const firstStoryProgress=(await page.locator('#worldStoryProgress').textContent()).trim();
+  const firstStoryLine=(await page.locator('#worldStoryLine').textContent()).trim();
+  await page.locator('#worldStoryChoices button').first().click();
+  assert.notEqual((await page.locator('#worldStoryLine').textContent()).trim(),firstStoryLine,'Escolha da história não alterou a narrativa');
+  assert.match((await page.locator('#worldStoryChoices button').first().textContent()).trim(),/Continuar a aventura/,'A escolha não apresentou a continuação do capítulo');
   await page.locator('#worldStoryChoices button').first().click();
   const nextStoryProgress=(await page.locator('#worldStoryProgress').textContent()).trim();
-  assert.notEqual(nextStoryProgress,firstStoryProgress,'Escolha da história não avançou o capítulo');
+  assert.notEqual(nextStoryProgress,firstStoryProgress,'Continuar a história não avançou o capítulo');
   await page.locator('#worldStoryRestart').click();
   assert.equal((await page.locator('#worldStoryProgress').textContent()).trim(),firstStoryProgress,'Reiniciar história não voltou ao primeiro capítulo');
   await page.locator('#worldStoryClose').click();
