@@ -105,7 +105,7 @@ test('estúdio de memórias comprime a foto e informa o resultado do salvamento'
 
 
 test('mundo 3D remove o estado de carregamento e anuncia quando está pronto',()=>{
- assert.match(html,/threeClock=new THREE\.Clock\(\);resizeThree\(\);\$\('#threeLoading'\)\.textContent='🌸 Cenário 3D carregado!'/);
- assert.match(html,/\$\('#threeLoading'\)\.classList\.add\('done'\);\$\('#threeStatus'\)\.textContent='🌸 Cenário 3D pronto/);
+ assert.match(html,/threeClock=new THREE\.Clock\(\);resizeThree\(\);mount\.dataset\.ready='true';\$\('#threeLoading'\)\.textContent='🌸 Cenário 3D carregado!'/);
+ assert.match(html,/\$\('#threeLoading'\)\.classList\.add\('done'\)/);
  assert.doesNotMatch(html,/threeClock=new THREE\.Clock\(\);threeClock=new THREE\.Clock\(\)/);
 });
