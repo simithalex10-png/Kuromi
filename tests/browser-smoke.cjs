@@ -23,7 +23,7 @@ function serve(){
   browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const pageErrors=[],failedLocal=[];
-  page.on('pageerror',e=>pageErrors.push(e.message));
+  page.on('pageerror',e=>pageErrors.push(e.stack||e.message));
   page.on('requestfailed',r=>{if(r.url().startsWith('http://127.0.0.1:4173/'))failedLocal.push(r.url()+' '+(r.failure()?.errorText||''))});
   const response=await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200,'home não carregou');
