@@ -1,0 +1,122 @@
+'use strict';
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const { chromium }=require('playwright');
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+function serve(){
+ return http.createServer((req,res)=>{
+  let pathname;
+  try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{res.writeHead(400).end();return}
+  if(pathname==='/')pathname='/index.html';
+  const file=path.resolve(root,'.'+pathname);
+  if(!file.startsWith(root+path.sep)&&file!==path.join(root,'index.html')){res.writeHead(403).end();return}
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end('Not found');return}res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data)});
+ });
+}
+(async()=>{
+ const server=serve();await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  const pageErrors=[],failedLocal=[];
+  page.on('pageerror',e=>pageErrors.push(e.stack||e.message));
+  page.on('requestfailed',r=>{if(r.url().startsWith('http://127.0.0.1:4173/'))failedLocal.push(r.url()+' '+(r.failure()?.errorText||''))});
+  const response=await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  assert.equal(response.status(),200,'home não carregou');
+  await page.waitForFunction(()=>document.readyState==='complete',null,{timeout:15000});
+  const boot=await page.evaluate(()=>({ready:document.readyState,core:!!window.SanrioLife,nav:!!document.querySelector('.bottom-nav'),main:!!document.querySelector('#mainContent'),view:!!document.querySelector('#sanrio-life-view')}));
+  if(!boot.view)throw new Error('Sanrio Life não iniciou: '+JSON.stringify(boot)+'; pageErrors='+pageErrors.join(' | '));
+  const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
+  for(const target of navTargets){
+   await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
+   await page.waitForFunction(id=>{const el=document.getElementById(id==='sanrio-life'?'sanrio-life-view':id);return !!el&&el.classList.contains('active')},target,{timeout:3000}).catch(()=>{throw new Error('Navegação não abriu a tela: '+target)});
+  }
+  await page.locator('[data-go="map"]').first().evaluate(el=>el.click());
+  const places=await page.locator('[data-place]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.place))]);
+  for(const place of places){
+   await page.locator('[data-place="'+place+'"]').first().evaluate(el=>el.click());
+   await page.waitForFunction(()=>document.getElementById('place')?.classList.contains('active')&&document.getElementById('ptitle')?.textContent.trim().length>0,null,{timeout:3000}).catch(()=>{throw new Error('Destino do mapa não abriu: '+place)});
+  }
+  await page.locator('[data-go="studio"]').first().evaluate(el=>el.click());
+  const tabs=await page.locator('[data-studio-tab]').evaluateAll(els=>els.map(e=>e.dataset.studioTab));
+  for(const tab of tabs){
+   await page.locator('[data-studio-tab="'+tab+'"]').click();
+   const panelState=await page.evaluate(t=>({studioActive:document.getElementById('studio')?.classList.contains('active'),panelHidden:document.getElementById('studio-'+t)?.hidden,panelClass:document.getElementById('studio-'+t)?.className,buttonActive:document.querySelector('[data-studio-tab="'+t+'"]')?.className}),tab);
+   assert.equal(await page.locator('#studio-'+tab).isVisible(),true,'Aba do ateliê não abriu: '+tab+' state='+JSON.stringify(panelState)+' pageErrors='+pageErrors.join(' | '));
+  }
+  await page.locator('[data-studio-tab="gallery"]').click();
+  const themes=await page.locator('[data-theme]').evaluateAll(els=>els.map(e=>e.dataset.theme));
+  for(const theme of themes){
+   await page.locator('[data-theme="'+theme+'"]').click();
+   assert.equal(await page.locator('[data-theme="'+theme+'"]').evaluate(el=>el.classList.contains('active')),true,'Tema 3D não selecionado: '+theme);
+  }
+  await page.locator('#galleryEnter').click();
+  await page.waitForFunction(()=>document.getElementById('studio-world3d')?.hidden===false,null,{timeout:3000});
+  await page.locator('[data-studio-tab="world3d"]').click();
+  await page.waitForTimeout(1200);
+  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
+  if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
+  else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  await page.locator('[data-studio-tab="particles"]').click();
+  await page.context().grantPermissions(['camera'],{origin:'http://127.0.0.1:4173'});
+  await page.locator('#cameraStart').click();
+  await page.waitForFunction(()=>document.getElementById('particleVideo')?.videoWidth>0,null,{timeout:10000});
+  await page.locator('#cameraStop').click();
+  await page.locator('[data-go="stories"]').first().evaluate(el=>el.click());
+  const storyIds=await page.locator('[data-story]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.story))]);
+  for(const story of storyIds){
+   await page.locator('[data-story="'+story+'"]').click();
+   await page.waitForFunction(()=>document.getElementById('story')?.classList.contains('active')&&document.getElementById('stitle')?.textContent.trim().length>0,null,{timeout:3000});
+   await page.locator('[data-go="stories"]').first().evaluate(el=>el.click());
+  }
+  await page.locator('[data-go="world"]').first().evaluate(el=>el.click());
+  const worldCharacters=await page.locator('[data-world-character]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.worldCharacter))]);
+  for(const character of worldCharacters){
+   await page.locator('[data-world-character="'+character+'"]').click();
+   assert.equal(await page.locator('[data-world-character="'+character+'"]').evaluate(el=>el.classList.contains('active')),true,'Personagem do mundo não selecionada: '+character);
+  }
+  await page.locator('[data-go="games"]').first().evaluate(el=>el.click());
+  const playCharacters=await page.locator('[data-play-character]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.playCharacter))]);
+  for(const character of playCharacters){
+   await page.locator('[data-play-character="'+character+'"]').click();
+   assert.equal(await page.locator('[data-play-character="'+character+'"]').evaluate(el=>el.classList.contains('active')),true,'Personagem do arcade não selecionada: '+character);
+  }
+  for(const game of ['dressup','quiz']){
+   await page.locator('[data-game-open="'+game+'"]').click();
+   assert.equal(await page.locator(game==='dressup'?'#dressupGame':'#quizGame').isVisible(),true,'Minijogo não abriu: '+game);
+  }
+  await page.locator('[data-go="album"]').first().evaluate(el=>el.click());
+  await page.locator('[data-album-photo]').first().click();
+  assert.equal(await page.locator('#albumViewer').isVisible(),true,'Visualizador de fotos não abriu');
+  await page.locator('#albumClose').click();
+  for(const tab of ['photos','memes','collections']){
+   await page.locator('[data-album-tab="'+tab+'"]').click();
+   assert.equal(await page.locator('#album-'+tab).isVisible(),true,'Aba do álbum não abriu: '+tab);
+  }
+  await page.locator('[data-go="memory"]').first().evaluate(el=>el.click());
+  for(const level of ['4','6','8']){
+   await page.locator('[data-memory-level="'+level+'"]').click();
+   assert.equal(await page.locator('#memoryBoard .memory-card').count(),Number(level)*2,'Dificuldade de memória incorreta: '+level);
+  }
+  await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
+  assert.equal(await page.locator('#sanrio-life-view').isVisible(),true,'Sanrio Life não abriu');
+  for(const tab of ['city','home','museum','photo','arcade']){
+   await page.locator('[data-life-tab="'+tab+'"]').click();
+   assert.equal(await page.locator('#sl-panel-'+tab).isVisible(),true,'Aba Sanrio Life não abriu: '+tab);
+  }
+  await page.locator('#sl-cafe-start').click();
+  assert.ok(await page.locator('#sl-game-stage [data-cafe]').count()>0,'Cafeteria não iniciou');
+  await page.locator('#sl-rhythm-start').click();
+  await page.locator('#sl-rhythm-ready').click();
+  assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
+  await page.locator('#sl-fashion-start').click();
+  assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
+  assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
+  assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
+  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',lifeTabs:5,lifeArcadeGames:3,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
+})().catch(error=>{console.error(error);process.exitCode=1});

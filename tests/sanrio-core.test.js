@@ -1,0 +1,64 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+
+function boot(storage={}){
+ const values=new Map(Object.entries(storage));
+ const localStorage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value))};
+ const document={readyState:'loading',addEventListener(){},dispatchEvent(){}};
+ const window={};
+ const context={window,document,localStorage,CustomEvent:function(type,init){this.type=type;this.detail=init?.detail},console,Date,Math,JSON,Number,String,Object,Array,Set};
+ vm.runInNewContext(fs.readFileSync('js/sanrio-core.js','utf8'),context,{filename:'sanrio-core.js'});
+ return {api:window.SanrioLife,values};
+}
+
+test('initial state and currency operations stay within valid bounds',()=>{
+ const {api}=boot();
+ assert.equal(api.getState().coins,120);
+ assert.equal(api.spendCoins(30),true);
+ assert.equal(api.getState().coins,90);
+ assert.equal(api.spendCoins(1000),false);
+ assert.equal(api.getState().coins,90);
+ api.addCoins(-500);
+ assert.equal(api.getState().coins,0);
+});
+
+test('friendship and inventory reject malformed input',()=>{
+ const {api}=boot();
+ assert.equal(api.addFriendship('unknown',5),false);
+ assert.equal(api.addFriendship('kitty',Number.NaN),false);
+ assert.equal(api.addItem({id:'<img>',name:'<script>alert(1)</script>',qty:1}),true);
+ assert.equal(api.getState().inventory.length,2);
+ assert.equal(api.addItem({id:'',name:'item'}),false);
+});
+
+test('daily quests can only pay once',()=>{
+ const {api}=boot();
+ assert.equal(api.completeQuest('visit-world'),true);
+ assert.equal(api.getState().coins,140);
+ assert.equal(api.completeQuest('visit-world'),false);
+ assert.equal(api.getState().coins,140);
+});
+
+test('photo storage accepts bounded raster data URLs only',()=>{
+ const {api}=boot();
+ assert.equal(api.savePhoto('data:image/svg+xml;base64,PHN2Zz4='),false);
+ assert.equal(api.savePhoto('data:image/png;base64,AAAA'),true);
+ assert.equal(api.getState().photos.length,1);
+ assert.equal(api.savePhoto('data:image/png;base64,'+'A'.repeat(1500000)),false);
+});
+
+test('persisted state is normalized instead of trusting corrupt values',()=>{
+ const {api}=boot({sanrioLifeCore_v2:JSON.stringify({coins:-20,xp:'NaN',level:0,friendship:{kitty:'bad',kuromi:12},inventory:[{id:'ok',name:'Item',qty:-8},null],home:{plants:'Infinity'},photos:[{data:'javascript:alert(1)'}]})});
+ const state=api.getState();
+ assert.equal(state.coins,0);
+ assert.equal(state.xp,0);
+ assert.equal(state.level,1);
+ assert.equal(state.friendship.kitty,0);
+ assert.equal(state.friendship.kuromi,12);
+ assert.equal(state.inventory[0].qty,1);
+ assert.equal(state.home.plants,0);
+ assert.equal(state.photos.length,0);
+});

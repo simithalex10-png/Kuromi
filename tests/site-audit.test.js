@@ -1,0 +1,60 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+
+test('scripts inline têm sintaxe válida individualmente e em sequência',()=>{
+ const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ assert.ok(blocks.length>=4);
+ blocks.forEach((source,index)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'inline-'+index+'.js'})));
+ assert.doesNotThrow(()=>new vm.Script(blocks.join('\n;\n')));
+});
+
+test('recursos locais referenciados existem',()=>{
+ const refs=[];
+ for(const m of html.matchAll(/<(?:script|link)\b[^>]*?(?:src|href)=["']([^"']+)["'][^>]*>/gi)){
+  const ref=m[1];
+  if(/^https?:|^data:|^#/.test(ref))continue;
+  refs.push(ref.split(/[?#]/)[0].replace(/^\.\//,''));
+ }
+ const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+ for(const icon of manifest.icons||[])refs.push(icon.src.replace(/^\.\//,''));
+ for(const ref of new Set(refs))assert.ok(fs.existsSync(ref),'recurso local ausente: '+ref);
+});
+
+test('destinos de navegação apontam para telas existentes',()=>{
+ const views=[...html.matchAll(/<(?:section|main|div)\b(?=[^>]*\bclass=["'][^"']*\bview\b)(?=[^>]*\bid=["']([^"']+)["'])[^>]*>/gi)].map(m=>m[1]);
+ const destinations=[...html.matchAll(/\bdata-go=["']([^"']+)["']/g)].map(m=>m[1]);
+ assert.ok(views.length&&destinations.length);
+ for(const target of destinations)assert.ok(views.includes(target),'destino sem tela: '+target);
+ const calls=[...html.matchAll(/\bgo\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]);
+ for(const target of calls)if(target!=='sanrio-life')assert.ok(views.includes(target),'go() sem tela: '+target);
+});
+
+test('IDs não se repetem',()=>{
+ const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
+ const duplicates=ids.filter((id,index)=>ids.indexOf(id)!==index);
+ assert.deepEqual([...new Set(duplicates)],[]);
+});
+
+test('controles de interface têm referências a controladores',()=>{
+ const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=blocks.join('\n');
+ for(const attr of ['data-go','data-place','data-story','data-game-open','data-world-move','data-world-action','data-world-character','data-studio-tab','data-theme','data-album-tab','data-memory-level','data-topping'])assert.ok(js.includes(attr),'controlador ausente: '+attr);
+});
+
+test('seletores usados como coleções usam querySelectorAll',()=>{
+ const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=blocks.join('\n');
+ const misuse=js.match(/(?<!\$)\$\([^)]*\)\.(?:forEach|map|filter|find|some|every|reduce)\(/g)||[];
+ assert.deepEqual(misuse,[],'querySelector retorna um elemento, não uma coleção: '+misuse.join(', '));
+});
+
+test('helpers DOM singular e plural permanecem distintos',()=>{
+ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=scripts.join('\n');
+ assert.match(js,/const \$=s=>document\.querySelector\(s\),\$\$=s=>\[\.\.\.document\.querySelectorAll\(s\)\]/);
+ assert.doesNotMatch(js,/\$\$\$/,'referência com três cifrões não existe no helper DOM');
+});
