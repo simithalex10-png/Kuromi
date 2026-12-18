@@ -16,7 +16,7 @@
 </main><footer>feito de estrelinhas, imaginação e muito carinho · ♡</footer></div><div class="toast" id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];function artCheck(){if($$('#duo img').every(i=>!i.naturalWidth))$('#duo').classList.add('missing')}
-function go(id){$('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});try{sparkle()}catch(e){}}$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#homeBtn').onclick=()=>go('home');
+function go(id){$$('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});try{sparkle()}catch(e){}}$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('#homeBtn').onclick=()=>go('home');
 const places={
 cottage:['Casinha da Melody','🏡','Um cheirinho de biscoitos acabou de sair do forno.','My Melody','Oii! Eu estava preparando um chazinho e alguns biscoitos. Quer me ajudar?',[['🍓 Preparar geleia','A cozinha ficou cheia de risadinhas e cheirinho doce. Kuromi apareceu para provar primeiro!'],['🫖 Fazer um chá','Escolhemos nossas xícaras favoritas e conversamos até a tarde ficar dourada.']]],
 room:['Quarto da Kuromi','🖤','Luzes lilás, música baixinha e um segredo.','Kuromi','Psst... você chegou na hora certa. Quer ver meu esconderijo ou escolher uma música?',[['🔐 Ver o esconderijo','Você encontrou uma caixinha de lembranças. Kuromi ficou tímida, mas deixou você olhar.'],['🎵 Escolher música','Kuromi colocou uma música animada e fez uma dancinha só para você.']]],
