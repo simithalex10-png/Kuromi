@@ -68,3 +68,13 @@ test('orbe pulsante central permanece removido do palco 3D e halos do hero ficam
  assert.doesNotMatch(gap,/new THREE\.Mesh|SphereGeometry|RingGeometry|TorusGeometry/,'uma geometria decorativa voltou a ocupar o centro antes dos personagens');
  assert.match(html,/#duo\.hero-duo:before,#duo\.hero-duo:after,#duo\.hero-duo \.friend-aura\{content:none!important;display:none!important\}/,'pseudo-elementos e halos do hero devem permanecer desligados');
 });
+
+
+test('service worker atualiza recursos publicados em vez de servir CSS/JS antigos primeiro',()=>{
+ const sw=fs.readFileSync('sw.js','utf8');
+ assert.match(sw,/sanrio-life-shell-v4/,'a versão do cache precisa invalidar a versão anterior');
+ assert.match(sw,/sanrio-life-polish\.css/,'o CSS de acabamento precisa entrar no cache offline');
+ assert.match(sw,/const response=await fetch\(request\)/,'os recursos devem tentar a rede antes do cache');
+ assert.match(sw,/catch\(error\)\{\s*const cached=await cache\.match\(request\)/,'o cache deve ser usado como fallback offline');
+ assert.doesNotMatch(sw,/if\(cached\)\{event\.waitUntil\(network\.catch/,'não pode retornar cache antigo enquanto atualiza em segundo plano');
+});
