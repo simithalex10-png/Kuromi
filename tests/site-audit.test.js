@@ -95,3 +95,10 @@ test('personagens 3D têm detalhes próprios e animação de interação',()=>{
  assert.match(html,/waveUntil/);
  assert.match(html,/armMeshes/);
 });
+
+
+test('estúdio de memórias comprime a foto e informa o resultado do salvamento',()=>{
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/toDataURL\('image\/jpeg',\.78\)/);
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/id="sl-photo-status"[^>]*aria-live="polite"/);
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/photo-rollback/);
+});
