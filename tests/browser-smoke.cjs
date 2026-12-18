@@ -45,7 +45,8 @@ function serve(){
   const tabs=await page.locator('[data-studio-tab]').evaluateAll(els=>els.map(e=>e.dataset.studioTab));
   for(const tab of tabs){
    await page.locator('[data-studio-tab="'+tab+'"]').click();
-   assert.equal(await page.locator('#studio-'+tab).isVisible(),true,'Aba do ateliê não abriu: '+tab);
+   const panelState=await page.evaluate(t=>({studioActive:document.getElementById('studio')?.classList.contains('active'),panelHidden:document.getElementById('studio-'+t)?.hidden,panelClass:document.getElementById('studio-'+t)?.className,buttonActive:document.querySelector('[data-studio-tab="'+t+'"]')?.className}),tab);
+   assert.equal(await page.locator('#studio-'+tab).isVisible(),true,'Aba do ateliê não abriu: '+tab+' state='+JSON.stringify(panelState)+' pageErrors='+pageErrors.join(' | '));
   }
   await page.locator('[data-studio-tab="world3d"]').click();
   await page.waitForTimeout(1200);
