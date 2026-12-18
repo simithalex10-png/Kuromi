@@ -39,6 +39,14 @@ body{padding-bottom:78px}
 .official-note{font-size:9px;color:#a18aa8;text-align:center;margin-top:8px}
 @media(max-width:480px){.storybook-map{padding:17px 13px}.map-path{grid-template-columns:repeat(2,minmax(0,1fr))}.map-heading h2{font-size:19px}.map-kitty{width:74px;height:74px}.bottom-nav{width:calc(100% - 14px);bottom:calc(6px + env(safe-area-inset-bottom))}.bottom-nav button{font-size:9px}}
 
+.friend-3d-room{margin:22px 0;padding:clamp(16px,3vw,26px);border:1px solid #fff;border-radius:28px;background:linear-gradient(135deg,#fff7fb,#f0eaff);box-shadow:var(--shadow)}
+.friend-3d-room h2{font:900 23px Nunito;margin:5px 0 8px;color:#594361}
+.friend-3d-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.friend-3d-card{min-width:0;padding:10px;border:1px solid #f0dfef;border-radius:20px;background:#fff;text-align:center}
+.friend-3d-card iframe{display:block;width:100%;aspect-ratio:4/5;border:0;border-radius:14px;background:radial-gradient(circle,#fff,#eee7f8)}
+.friend-3d-card b{display:block;font:900 15px Nunito;margin:9px 0 2px}
+.friend-3d-card small{display:block;color:#927d99;font-size:10px}
+@media(max-width:560px){.friend-3d-grid{grid-template-columns:1fr}.friend-3d-card iframe{aspect-ratio:1/1;max-height:340px}}
 /* Personagens vivos: movimentos suaves, reações ao toque e balões de fala. */
 .life-friends{margin:22px 0 8px;padding:clamp(17px,3vw,28px);border:1px solid #fff;border-radius:28px;background:linear-gradient(125deg,#fff8fb,#f0eaff 58%,#fff7ed);box-shadow:var(--shadow);overflow:hidden}
 .life-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.life-heading h2{font:900 24px Nunito;margin:4px 0}.life-heading p{margin:0;color:var(--muted);font-size:12px;line-height:1.5}.life-heading>span{font-size:32px;animation:sparkleFloat 2.4s ease-in-out infinite}
@@ -157,6 +165,14 @@ body{background-size:180% 180%;animation:pageGlow 22s ease-in-out infinite}
   <button type="button" id="kittySpeakAgain">💬 Outra fala</button>
  </div>
 </div>
+<section class="friend-3d-room">
+ <div class="kicker">suas duas amigas em 3D</div><h2>My Melody & Kuromi em três dimensões ✨</h2>
+ <p class="lead">Gire cada personagem com o dedo e aproxime usando dois dedos. Os modelos são independentes, então você pode explorar cada uma.</p>
+ <div class="friend-3d-grid">
+  <article class="friend-3d-card"><iframe title="My Melody em 3D" src="https://sketchfab.com/models/9c79a9a08f3649bca4b7569ce9afcf5a/embed?autostart=1&amp;preload=1&amp;ui_controls=1&amp;ui_infos=0&amp;ui_watermark=1" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><b>🌸 My Melody</b><small>Modelo 3D por ililium · CC Attribution</small></article>
+  <article class="friend-3d-card"><iframe title="Kuromi em 3D" src="https://sketchfab.com/models/f7719d41b1b2459db329c369a594ce11/embed?autostart=1&amp;preload=1&amp;ui_controls=1&amp;ui_infos=0&amp;ui_watermark=1" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe><b>🖤 Kuromi</b><small>Modelo 3D por ililium · CC Attribution</small></article>
+ </div>
+</section>
 <div class="kitty-room">
  <div class="kicker">conteúdo oficial</div><h2 style="font:900 22px Nunito;margin:5px 0 8px">Vídeos e músicas da Hello Kitty</h2>
  <p class="lead" style="margin-top:0">Reprodução incorporada do canal oficial Hello Kitty and Friends. O som começa quando você aperta play no próprio vídeo.</p>
