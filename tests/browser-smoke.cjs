@@ -66,9 +66,24 @@ function serve(){
   await page.waitForFunction(()=>document.getElementById('studio-world3d')?.hidden===false,null,{timeout:3000});
   await page.locator('[data-studio-tab="world3d"]').click();
   await page.waitForTimeout(1200);
-  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
-  if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
-  else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||'',characters:typeof threeGroup!=='undefined'?threeGroup.children.filter(o=>o.userData.friendName).map(o=>({name:o.userData.friendName,arms:o.userData.armMeshes?.length||0})):[]}));
+  if(three.available){
+   assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
+   assert.deepEqual(three.characters.map(c=>c.name).sort(),['Hello Kitty','Kuromi','My Melody'],'Os três personagens 3D não foram montados.');
+   assert.ok(three.characters.every(c=>c.arms===2),'Personagens 3D sem os dois braços animáveis.');
+   for(const name of ['Hello Kitty','My Melody','Kuromi']){
+    const interaction=await page.evaluate(character=>{
+     const friend=threeGroup.children.find(o=>o.userData.friendName===character);
+     const point=friend.localToWorld(new THREE.Vector3(0,1.45,0)).project(threeCamera);
+     const rect=threeRenderer.domElement.getBoundingClientRect();
+     const x=rect.left+(point.x+1)*rect.width/2,y=rect.top+(1-point.y)*rect.height/2;
+     threeRenderer.domElement.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:x,clientY:y}));
+     return {status:document.getElementById('threeStatus').textContent,waveUntil:friend.userData.waveUntil,elapsed:threeClock.elapsedTime};
+    },name);
+    assert.ok(interaction.status.includes(name),'Toque no personagem 3D não acionou a interação: '+name);
+    assert.ok(interaction.waveUntil>interaction.elapsed,'Personagem não iniciou a animação de aceno: '+name);
+   }
+  }else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
   await page.locator('[data-studio-tab="particles"]').click();
   await page.context().grantPermissions(['camera'],{origin:'http://127.0.0.1:4173'});
   await page.locator('#cameraStart').click();
@@ -138,6 +153,18 @@ function serve(){
   assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
   await page.locator('#sl-fashion-start').click();
   assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
+  await page.locator('[data-life-tab="photo"]').click();
+  const [photoDownload]=await Promise.all([page.waitForEvent('download'),page.locator('#sl-photo-save').click()]);
+  assert.equal(photoDownload.suggestedFilename(),'sanrio-memory.jpg','Foto não foi exportada como JPEG comprimido.');
+  assert.equal(await page.locator('#sl-photo-gallery img').count(),1,'Foto salva não apareceu no álbum local.');
+  assert.match(await page.locator('#sl-photo-status').textContent(),/salva no álbum/i,'O estado de salvamento da foto não foi informado.');
+  const beforePersist=await page.evaluate(()=>SanrioLife.getState().coins);
+  await page.evaluate(()=>{SanrioLife.addCoins(7);SanrioLife.addFriendship('kitty',2)});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.readyState==='complete'&&!!window.SanrioLife,null,{timeout:15000});
+  const afterPersist=await page.evaluate(()=>({coins:SanrioLife.getState().coins,kitty:SanrioLife.getState().friendship.kitty}));
+  assert.equal(afterPersist.coins,beforePersist+7,'Moedas não persistiram após recarregar.');
+  assert.equal(afterPersist.kitty,2,'Amizade não persistiu após recarregar.');
   assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
   assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
   process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',lifeTabs:5,lifeArcadeGames:3,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');

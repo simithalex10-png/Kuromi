@@ -11,7 +11,7 @@ function boot(storage={}){
  const window={};
  const context={window,document,localStorage,CustomEvent:function(type,init){this.type=type;this.detail=init?.detail},console,Date,Math,JSON,Number,String,Object,Array,Set};
  vm.runInNewContext(fs.readFileSync('js/sanrio-core.js','utf8'),context,{filename:'sanrio-core.js'});
- return {api:window.SanrioLife,values};
+ return {api:window.SanrioLife,values,localStorage};
 }
 
 test('initial state and currency operations stay within valid bounds',()=>{
@@ -61,4 +61,23 @@ test('persisted state is normalized instead of trusting corrupt values',()=>{
  assert.equal(state.inventory[0].qty,1);
  assert.equal(state.home.plants,0);
  assert.equal(state.photos.length,0);
+});
+
+
+test('inventory quantity and collection identifiers stay bounded',()=>{
+ const {api}=boot();
+ assert.equal(api.addItem({id:'heart-sticker',name:'Adesivo de coração',qty:10000}),true);
+ assert.equal(api.getState().inventory[0].qty,9999);
+ assert.equal(api.addCollection(''),false);
+ assert.equal(api.addCollection(null),false);
+ assert.equal(api.addCollection('x'.repeat(101)),false);
+ assert.equal(api.addCollection('fav-kuromi'),true);
+ assert.equal(api.addCollection('fav-kuromi'),false);
+});
+
+test('failed photo persistence rolls back instead of showing an unsaved photo',()=>{
+ const {api,localStorage}=boot();
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.savePhoto('data:image/jpeg;base64,AAAA'),false);
+ assert.equal(api.getState().photos.length,0);
 });

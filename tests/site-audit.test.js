@@ -78,3 +78,27 @@ test('service worker atualiza recursos publicados em vez de servir CSS/JS antigo
  assert.match(sw,/catch\(error\)\{\s*const cached=await cache\.match\(request\)/,'o cache deve ser usado como fallback offline');
  assert.doesNotMatch(sw,/if\(cached\)\{event\.waitUntil\(network\.catch/,'não pode retornar cache antigo enquanto atualiza em segundo plano');
 });
+
+
+test('indisponibilidade de WebGL não derruba a inicialização do site',()=>{
+ assert.match(html,/try\{threeRenderer=new THREE\.WebGLRenderer/);
+ assert.match(html,/threeStarted=false;\$\('#threeLoading'\)\.textContent='Seu navegador não conseguiu iniciar o 3D/);
+ assert.match(html,/3D indisponível neste aparelho/);
+});
+
+test('personagens 3D têm detalhes próprios e animação de interação',()=>{
+ assert.match(html,/makeSanrioFriend\('Hello Kitty'[\s\S]*?\},'cat'\)/);
+ assert.match(html,/makeSanrioFriend\('My Melody'[\s\S]*?innerEar:[\s\S]*?\},'bunny'\)/);
+ assert.match(html,/makeSanrioFriend\('Kuromi'[\s\S]*?\},'jester'\)/);
+ assert.match(html,/name==='Hello Kitty'[\s\S]*?whisker/);
+ assert.match(html,/name==='Kuromi'[\s\S]*?skull/);
+ assert.match(html,/waveUntil/);
+ assert.match(html,/armMeshes/);
+});
+
+
+test('estúdio de memórias comprime a foto e informa o resultado do salvamento',()=>{
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/toDataURL\('image\/jpeg',\.78\)/);
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/id="sl-photo-status"[^>]*aria-live="polite"/);
+ assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/photo-rollback/);
+});
