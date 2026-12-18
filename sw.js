@@ -1,6 +1,10 @@
 'use strict';
-const CACHE='sanrio-life-shell-v3';
-const SHELL=['./','./index.html','./js/sanrio-core.js','./css/sanrio-life.css','./css/sanrio-redesign.css','./manifest.webmanifest','./assets/sanrio-icon.svg'];
+const CACHE='sanrio-life-shell-v4';
+const SHELL=[
+ './','./index.html','./js/sanrio-core.js',
+ './css/sanrio-life.css','./css/sanrio-redesign.css','./css/sanrio-life-polish.css',
+ './manifest.webmanifest','./assets/sanrio-icon.svg'
+];
 
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -18,37 +22,31 @@ self.addEventListener('activate',event=>{
  })());
 });
 
+// Network-first evita que CSS e JavaScript antigos continuem sendo exibidos
+// depois de uma publicação. O cache continua disponível quando estiver offline.
 self.addEventListener('fetch',event=>{
  const request=event.request;
  if(request.method!=='GET')return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
 
- if(request.mode==='navigate'){
-  event.respondWith((async()=>{
-   try{
-    const response=await fetch(request);
-    if(response.ok){const cache=await caches.open(CACHE);await cache.put('./index.html',response.clone());}
-    return response;
-   }catch(error){
-    const cached=await caches.match('./index.html');
-    if(cached)return cached;
-    throw error;
-   }
-  })());
-  return;
- }
-
  event.respondWith((async()=>{
-  const cached=await caches.match(request);
-  const network=fetch(request).then(async response=>{
+  const cache=await caches.open(CACHE);
+  try{
+   const response=await fetch(request);
    if(response.ok&&response.type==='basic'){
-    const cache=await caches.open(CACHE);
-    await cache.put(request,response.clone());
+    const key=request.mode==='navigate'?'./index.html':request;
+    await cache.put(key,response.clone());
    }
    return response;
-  });
-  if(cached){event.waitUntil(network.catch(()=>{}));return cached;}
-  try{return await network;}catch(error){throw error;}
+  }catch(error){
+   const cached=await cache.match(request);
+   if(cached)return cached;
+   if(request.mode==='navigate'){
+    const shell=await cache.match('./index.html');
+    if(shell)return shell;
+   }
+   throw error;
+  }
  })());
 });
