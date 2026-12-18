@@ -1,0 +1,63 @@
+'use strict';
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const { chromium }=require('playwright');
+const root=process.cwd();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
+function serve(){
+ return http.createServer((req,res)=>{
+  let pathname;
+  try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{res.writeHead(400).end();return}
+  if(pathname==='/')pathname='/index.html';
+  const file=path.resolve(root,'.'+pathname);
+  if(!file.startsWith(root+path.sep)&&file!==path.join(root,'index.html')){res.writeHead(403).end();return}
+  fs.readFile(file,(err,data)=>{if(err){res.writeHead(404).end('Not found');return}res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(data)});
+ });
+}
+(async()=>{
+ const server=serve();await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+  const pageErrors=[],failedLocal=[];
+  page.on('pageerror',e=>pageErrors.push(e.message));
+  page.on('requestfailed',r=>{if(r.url().startsWith('http://127.0.0.1:4173/'))failedLocal.push(r.url()+' '+(r.failure()?.errorText||''))});
+  const response=await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  assert.equal(response.status(),200,'home não carregou');
+  await page.waitForSelector('#sanrio-life-view',{timeout:10000});
+  const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
+  for(const target of navTargets){
+   await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
+   await page.waitForFunction(id=>{const el=document.getElementById(id==='sanrio-life'?'sanrio-life-view':id);return !!el&&el.classList.contains('active')},target,{timeout:3000}).catch(()=>{throw new Error('Navegação não abriu a tela: '+target)});
+  }
+  await page.locator('[data-go="map"]').first().evaluate(el=>el.click());
+  const places=await page.locator('[data-place]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.place))]);
+  for(const place of places){
+   await page.locator('[data-place="'+place+'"]').first().evaluate(el=>el.click());
+   await page.waitForFunction(()=>document.getElementById('place')?.classList.contains('active')&&document.getElementById('ptitle')?.textContent.trim().length>0,{timeout:3000}).catch(()=>{throw new Error('Destino do mapa não abriu: '+place)});
+  }
+  await page.locator('[data-go="studio"]').first().evaluate(el=>el.click());
+  const tabs=await page.locator('[data-studio-tab]').evaluateAll(els=>els.map(e=>e.dataset.studioTab));
+  for(const tab of tabs){
+   await page.locator('[data-studio-tab="'+tab+'"]').click();
+   assert.equal(await page.locator('#studio-'+tab).isVisible(),true,'Aba do ateliê não abriu: '+tab);
+  }
+  await page.locator('[data-studio-tab="world3d"]').click();
+  await page.waitForTimeout(1200);
+  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
+  if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
+  else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
+  assert.equal(await page.locator('#sanrio-life-view').isVisible(),true,'Sanrio Life não abriu');
+  await page.locator('[data-life-tab="home"]').click();
+  assert.equal(await page.locator('#sl-panel-home').isVisible(),true,'Aba Minha casa não abriu');
+  await page.locator('[data-life-tab="museum"]').click();
+  assert.equal(await page.locator('#sl-panel-museum').isVisible(),true,'Aba Museu não abriu');
+  assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
+  assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
+  process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,studioTabs:tabs.length,three,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
+ }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
+})().catch(error=>{console.error(error);process.exitCode=1});
