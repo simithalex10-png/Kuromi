@@ -47,7 +47,11 @@ function mount(){
  view.addEventListener('click',e=>{const q=e.target.closest('[data-quest]');if(q&&completeQuest(q.dataset.quest)){render();return}});
  document.getElementById('sl-visit').addEventListener('click',()=>{if(window.go)window.go('world');else document.querySelector('[data-go="world"]')?.click()});
  document.getElementById('sl-reset').addEventListener('click',()=>{if(confirm('Reiniciar todo o progresso do Sanrio Life neste aparelho?')){api.reset();render()}});
- api.subscribe(render);render();
+ api.subscribe(render);
+ document.addEventListener('click',e=>{const friend=e.target.closest('[data-friend]');if(!friend)return;const key=friend.dataset.friend;if(api.addFriendship(key,1)){const quest=state.quests.daily.find(x=>x.id==='make-friend');if(quest&&!quest.done)completeQuest(quest.id);}});
+ if(typeof window.awardGame==='function'&&!window.awardGame.__sanrioLifeWrapped){const original=window.awardGame;const wrapped=function(...args){const result=original.apply(this,args);api.addXp(10,'minijogo');const q=state.quests.daily.find(x=>x.id==='play-game');if(q&&!q.done)completeQuest(q.id);return result};wrapped.__sanrioLifeWrapped=true;window.awardGame=wrapped;}
+ const worldQuest=state.quests.daily.find(x=>x.id==='visit-world');if(worldQuest&&!worldQuest.done){document.addEventListener('click',e=>{if(e.target.closest('[data-go="world"]'))completeQuest('visit-world')},{once:true});}
+ render();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
