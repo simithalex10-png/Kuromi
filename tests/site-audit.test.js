@@ -80,6 +80,12 @@ test('service worker atualiza recursos publicados em vez de servir CSS/JS antigo
 });
 
 
+test('indisponibilidade de WebGL não derruba a inicialização do site',()=>{
+ assert.match(html,/try\{threeRenderer=new THREE\.WebGLRenderer/);
+ assert.match(html,/threeStarted=false;\$\('#threeLoading'\)\.textContent='Seu navegador não conseguiu iniciar o 3D/);
+ assert.match(html,/3D indisponível neste aparelho/);
+});
+
 test('personagens 3D têm detalhes próprios e animação de interação',()=>{
  assert.match(html,/makeSanrioFriend\('Hello Kitty'[\s\S]*?\},'cat'\)/);
  assert.match(html,/makeSanrioFriend\('My Melody'[\s\S]*?innerEar:[\s\S]*?\},'bunny'\)/);
