@@ -32,7 +32,7 @@ main{padding:30px 0 110px}.view{min-height:55vh}
 .choice{border-radius:14px;background:#fff9fc;border-color:#eeddea;transition:transform .18s,background .18s}.choice:hover{background:#fff0f7;transform:translateY(-1px)}
 .stories{gap:14px}.story{padding:20px;transition:transform .2s,box-shadow .2s}.story:hover{transform:translateY(-3px);box-shadow:var(--sl-shadow)}.story b{font-size:17px;color:#4b3a55}.story span{line-height:1.6}
 .game-panel{padding:clamp(16px,3vw,24px)}.game-scene-2d,.catch-stage{border-radius:25px;box-shadow:var(--sl-soft-shadow)}
-.bottom-nav{width:min(620px,calc(100% - 24px));grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:7px;border-radius:23px;background:#fffdf4e8;border:1px solid #fffffffa;box-shadow:0 12px 36px #47305333;backdrop-filter:blur(20px)}
+.bottom-nav{width:min(620px,calc(100% - 24px));grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:7px;border-radius:23px;background:#fffdf4e8;border:1px solid #fffffffa;box-shadow:0 12px 36px #47305333;backdrop-filter:blur(20px)}
 .bottom-nav button{min-width:0;min-height:49px;border-radius:16px;padding:6px 2px;color:#86738e;font-size:9px;transition:background .2s,color .2s,transform .2s}
 .bottom-nav button span{font-size:18px}.bottom-nav button.active{background:linear-gradient(145deg,#ffe8f2,#eee8ff);color:#795276;box-shadow:inset 0 0 0 1px #f3dceb}.bottom-nav button:active{transform:scale(.94)}
 footer{padding:18px 0 30px;color:#9b8aa1;letter-spacing:.025em}.toast{box-shadow:0 10px 30px #392c4340}
