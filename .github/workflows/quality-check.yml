@@ -19,5 +19,5 @@ jobs:
         run: |
           node --check js/sanrio-core.js
           node --check sw.js
-      - name: Run core tests
-        run: node --test tests/sanrio-core.test.js
+      - name: Run core and site audit tests
+        run: node --test tests/*.test.js
