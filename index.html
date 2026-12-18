@@ -269,7 +269,7 @@ button:active{filter:brightness(.98)}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <script>
-const $=s=>document.querySelector(s),$=s=>[...document.querySelectorAll(s)];function artCheck(){if($('#duo img').every(i=>!i.naturalWidth))$('#duo').classList.add('missing')}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];function artCheck(){if($$('#duo img').every(i=>!i.naturalWidth))$('#duo').classList.add('missing')}
 /* Fallback visual para imagens externas indisponíveis. */
 const imageFallback='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420"><rect width="640" height="420" rx="32" fill="#fff0f6"/><circle cx="320" cy="175" r="88" fill="#ffd6e7"/><path d="M250 145l-28-65 78 35m90 30 28-65-78 35" fill="#ffb7d1" stroke="#e78eaf" stroke-width="10" stroke-linejoin="round"/><circle cx="290" cy="175" r="8" fill="#55404a"/><circle cx="350" cy="175" r="8" fill="#55404a"/><path d="M305 205q15 12 30 0" fill="none" stroke="#55404a" stroke-width="6" stroke-linecap="round"/><text x="320" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" fill="#9d6680">Um carinho em forma de imagem ♡</text></svg>');
 document.querySelectorAll('img').forEach((img,i)=>{if(i>3&&!img.hasAttribute('loading'))img.loading='lazy';if(!img.hasAttribute('decoding'))img.decoding='async';img.addEventListener('error',()=>{if(img.dataset.fallbackApplied)return;img.dataset.fallbackApplied='1';img.src=imageFallback;img.classList.add('image-fallback');},{once:true})});
