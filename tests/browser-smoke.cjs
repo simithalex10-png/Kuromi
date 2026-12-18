@@ -66,12 +66,12 @@ function serve(){
   await page.waitForFunction(()=>document.getElementById('studio-world3d')?.hidden===false,null,{timeout:3000});
   await page.locator('[data-studio-tab="world3d"]').click();
   await page.waitForTimeout(1200);
-  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),canvasWidth:document.querySelector('#threeMount canvas')?.width||0,canvasHeight:document.querySelector('#threeMount canvas')?.height||0,loadingDone:document.querySelector('#threeLoading')?.classList.contains('done')||false,status:document.querySelector('#threeStatus')?.textContent||'',characters:typeof threeGroup!=='undefined'?threeGroup.children.filter(o=>o.userData.friendName).map(o=>({name:o.userData.friendName,arms:o.userData.armMeshes?.length||0})):[]}));
+  const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),canvasWidth:document.querySelector('#threeMount canvas')?.width||0,canvasHeight:document.querySelector('#threeMount canvas')?.height||0,loadingDone:document.querySelector('#threeLoading')?.classList.contains('done')||false,ready:document.querySelector('#threeMount')?.dataset.ready==='true',status:document.querySelector('#threeStatus')?.textContent||'',characters:typeof threeGroup!=='undefined'?threeGroup.children.filter(o=>o.userData.friendName).map(o=>({name:o.userData.friendName,arms:o.userData.armMeshes?.length||0})):[]}));
   if(three.available){
    assert.ok(three.canvas,'Three.js carregou, mas o canvas 3D não foi criado.');
    assert.ok(three.canvasWidth>0&&three.canvasHeight>0,'Canvas 3D sem dimensões de renderização.');
    assert.equal(three.loadingDone,true,'A tela 3D ainda está presa no estado de carregamento.');
-   assert.match(three.status,/Cenário 3D pronto/,'A cena não anunciou que terminou de inicializar.');
+   assert.equal(three.ready,true,'O cenário não marcou sua inicialização como concluída.');
    assert.deepEqual(three.characters.map(c=>c.name).sort(),['Hello Kitty','Kuromi','My Melody'],'Os três personagens 3D não foram montados.');
    assert.ok(three.characters.every(c=>c.arms===2),'Personagens 3D sem os dois braços animáveis.');
    for(const name of ['Hello Kitty','My Melody','Kuromi']){
