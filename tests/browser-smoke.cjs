@@ -30,6 +30,14 @@ function serve(){
   await page.waitForFunction(()=>document.readyState==='complete',null,{timeout:15000});
   const boot=await page.evaluate(()=>({ready:document.readyState,core:!!window.SanrioLife,nav:!!document.querySelector('.bottom-nav'),main:!!document.querySelector('#mainContent'),view:!!document.querySelector('#sanrio-life-view')}));
   if(!boot.view)throw new Error('Sanrio Life não iniciou: '+JSON.stringify(boot)+'; pageErrors='+pageErrors.join(' | '));
+  const heroDecoration=await page.locator('#duo.hero-duo').evaluate(el=>({
+   before:getComputedStyle(el,'::before').display,
+   after:getComputedStyle(el,'::after').display,
+   aura:!!el.querySelector('.friend-aura')
+  }));
+  assert.equal(heroDecoration.before,'none','pseudo-elemento frontal do hero reapareceu');
+  assert.equal(heroDecoration.after,'none','pseudo-elemento traseiro do hero reapareceu');
+  assert.equal(heroDecoration.aura,false,'halo circular decorativo reapareceu junto das personagens');
   const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
   for(const target of navTargets){
    await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
