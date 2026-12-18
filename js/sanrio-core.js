@@ -1,19 +1,36 @@
 (()=>{'use strict';
 const KEY='sanrioLifeCore_v2';
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const fresh=()=>({version:2,coins:120,xp:0,level:1,friendship:{kitty:0,melody:0,kuromi:0,cinnamoroll:0,pompompurin:0},inventory:[{id:'heart-sticker',name:'Adesivo de coração',rarity:'comum',qty:1}],collections:[],photos:[],home:{wallpaper:'clouds',plants:0},quests:{date:today(),daily:[{id:'visit-world',title:'Visite a cidade',detail:'Escolha um destino no mapa.',reward:20,done:false},{id:'play-game',title:'Hora de brincar',detail:'Jogue um minijogo.',reward:25,done:false},{id:'make-friend',title:'Faça uma amizade',detail:'Visite uma personagem ou dê um presente.',reward:15,done:false}]},history:[]});
-function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(!x){const legacy=JSON.parse(localStorage.getItem('sanrioLifeCore_v1'));if(legacy){x={...legacy,version:2};localStorage.setItem(KEY,JSON.stringify(x));}}if(!x||typeof x!=='object')return fresh();const d=fresh();return {...d,...x,friendship:{...d.friendship,...x.friendship},home:{...d.home,...x.home},quests:x.quests?.date===today()?x.quests:d.quests,inventory:Array.isArray(x.inventory)?x.inventory:d.inventory,collections:Array.isArray(x.collections)?x.collections:[],photos:Array.isArray(x.photos)?x.photos:[],history:Array.isArray(x.history)?x.history:[]}}catch{return fresh()}}
+const finiteInt=(v,fallback=0,min=0,max=Number.MAX_SAFE_INTEGER)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.trunc(n))):fallback};
+function load(){
+ let raw=null;
+ try{raw=JSON.parse(localStorage.getItem(KEY)||'null');if(!raw){const legacy=JSON.parse(localStorage.getItem('sanrioLifeCore_v1')||'null');if(legacy&&typeof legacy==='object'){raw={...legacy,version:2};localStorage.setItem(KEY,JSON.stringify(raw));}}}catch(e){console.warn('Dados Sanrio Life inválidos; iniciando estado seguro.',e);return fresh()}
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return fresh();
+ const d=fresh(),x=raw,friendship={...d.friendship};
+ Object.keys(friendship).forEach(k=>{friendship[k]=finiteInt(x.friendship?.[k],0,0,1000000)});
+ const home={...d.home};
+ ['wallpaper','weather','time'].forEach(k=>{if(typeof x.home?.[k]==='string'&&x.home[k].length<=40)home[k]=x.home[k]});
+ home.plants=finiteInt(x.home?.plants,0,0,10000);
+ const sameDay=x.quests?.date===today();
+ const quests=sameDay&&Array.isArray(x.quests?.daily)?{date:today(),daily:d.quests.daily.map(base=>{const saved=x.quests.daily.find(q=>q&&q.id===base.id);return saved?{...base,done:saved.done===true}:base})}:d.quests;
+ const inventory=Array.isArray(x.inventory)?x.inventory.filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string').slice(0,200).map(v=>({id:v.id.slice(0,100),name:v.name.slice(0,100),rarity:typeof v.rarity==='string'?v.rarity.slice(0,40):'comum',qty:finiteInt(v.qty,1,1,9999)})):d.inventory;
+ const collections=Array.isArray(x.collections)?[...new Set(x.collections.filter(v=>typeof v==='string').map(v=>v.slice(0,100)))].slice(0,500):[];
+ const photos=Array.isArray(x.photos)?x.photos.filter(p=>p&&typeof p.data==='string'&&/^data:image\\/(png|jpeg|webp);base64,/i.test(p.data)&&p.data.length<=1500000).slice(0,6).map(p=>({data:p.data,at:finiteInt(p.at,Date.now(),0)})):[];
+ const history=Array.isArray(x.history)?x.history.slice(-100):[];
+ return {...d,...x,version:2,coins:finiteInt(x.coins,d.coins,0,100000000),xp:finiteInt(x.xp,0,0,100000000),level:finiteInt(x.level,1,1,100000),friendship,home,quests,inventory,collections,photos,history};
+}
 let state=load();const listeners=new Set();
 const clone=()=>JSON.parse(JSON.stringify(state));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){console.warn('Falha ao salvar Sanrio Life',e);return false}}
-function emit(type){save();listeners.forEach(fn=>fn(clone()));document.dispatchEvent(new CustomEvent('sanrio:life',{detail:{type,state:clone()}}))}
-function xp(n){state.xp+=Math.max(0,n|0);while(state.xp>=state.level*100)state.level++;emit('xp')}
-function coins(n){state.coins=Math.max(0,state.coins+(n|0));emit('coins')}
-function spend(n){n=Math.max(0,n|0);if(!n||state.coins<n)return false;state.coins-=n;emit('spend');return true}
-function friend(id,n=1){if(!(id in state.friendship))return false;state.friendship[id]=Math.max(0,state.friendship[id]+n);emit('friendship');return true}
-function item(x){if(!x?.id)return;const old=state.inventory.find(y=>y.id===x.id);if(old)old.qty=(old.qty||1)+(x.qty||1);else state.inventory.push({...x,qty:x.qty||1});emit('inventory')}
-function quest(id){if(state.quests.date!==today())state.quests=fresh().quests;const q=state.quests.daily.find(x=>x.id===id);if(!q||q.done)return false;q.done=true;state.coins+=q.reward;state.xp+=q.reward;while(state.xp>=state.level*100)state.level++;emit('quest');return true}
-const api={KEY,getState:clone,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},addXp:xp,addCoins:coins,spendCoins:spend,addFriendship:friend,addItem:item,completeQuest:quest,setHome(k,v){state.home[k]=v;emit('home')},addCollection(id){if(state.collections.includes(id))return false;state.collections.push(id);emit('collection');return true},savePhoto(data){if(!data?.startsWith('data:image/'))return false;state.photos.unshift({data,at:Date.now()});state.photos=state.photos.slice(0,6);emit('photo');return true},save,reset(){state=fresh();emit('reset')}};
+function emit(type){const persisted=save();const snapshot=clone();listeners.forEach(fn=>{try{fn(snapshot)}catch(e){console.error('Erro em um observador Sanrio Life',e)}});try{document.dispatchEvent(new CustomEvent('sanrio:life',{detail:{type,state:snapshot,persisted}}))}catch(e){console.warn('Evento Sanrio Life indisponível',e)}return persisted}
+function xp(n){const amount=finiteInt(n,0,0,1000000);if(!amount)return;state.xp+=amount;while(state.level<100000&&state.xp>=state.level*100)state.level++;emit('xp')}
+function coins(n){const amount=Number(n);if(!Number.isFinite(amount))return;state.coins=finiteInt(state.coins+Math.trunc(amount),0,0,100000000);emit('coins')}
+function spend(n){n=finiteInt(n,-1,0,100000000);if(n<=0||state.coins<n)return false;state.coins-=n;emit('spend');return true}
+function friend(id,n=1){if(!Object.prototype.hasOwnProperty.call(state.friendship,id))return false;const amount=Number(n);if(!Number.isFinite(amount))return false;state.friendship[id]=finiteInt(state.friendship[id]+Math.trunc(amount),0,0,1000000);emit('friendship');return true}
+function item(x){if(!x||typeof x.id!=='string'||!x.id.trim()||typeof x.name!=='string'||!x.name.trim())return false;const qty=finiteInt(x.qty,1,1,9999),id=x.id.slice(0,100),old=state.inventory.find(y=>y.id===id);if(old)old.qty=finiteInt(old.qty,1,1,9999)+qty;else{if(state.inventory.length>=200)return false;state.inventory.push({id,name:x.name.slice(0,100),rarity:typeof x.rarity==='string'?x.rarity.slice(0,40):'comum',qty})}emit('inventory');return true}
+function quest(id){if(state.quests.date!==today())state.quests=fresh().quests;const q=state.quests.daily.find(x=>x.id===id);if(!q||q.done)return false;q.done=true;state.coins=finiteInt(state.coins+q.reward,0,0,100000000);state.xp=finiteInt(state.xp+q.reward,0,0,100000000);while(state.level<100000&&state.xp>=state.level*100)state.level++;emit('quest');return true}
+const api={KEY,getState:clone,subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)},addXp:xp,addCoins:coins,spendCoins:spend,addFriendship:friend,addItem:item,completeQuest:quest,setHome(k,v){if(!['wallpaper','plants','weather','time'].includes(k))return false;if(k==='plants')v=finiteInt(v,0,0,10000);else if(typeof v!=='string'||v.length>40)return false;state.home[k]=v;emit('home');return true},addCollection(id){if(state.collections.includes(id))return false;state.collections.push(id);emit('collection');return true},savePhoto(data){if(typeof data!=='string'||!/^data:image\\/(png|jpeg|webp);base64,/i.test(data)||data.length>1500000)return false;state.photos.unshift({data,at:Date.now()});state.photos=state.photos.slice(0,6);return emit('photo')},save,reset(){state=fresh();return emit('reset')}};
 window.SanrioLife=api;
 function mount(){
 const nav=document.querySelector('.bottom-nav'),main=document.querySelector('#mainContent');if(!nav||!main||document.getElementById('sanrio-life-view'))return;
@@ -35,15 +52,16 @@ main.appendChild(view);
 const chars=[['kitty','Hello Kitty','🎀','Amável, curiosa e sempre pronta para ajudar.'],['melody','My Melody','🌷','Doce, gentil e apaixonada por flores.'],['kuromi','Kuromi','🖤','Ousada, divertida e leal.'],['cinnamoroll','Cinnamoroll','☁️','Sonhador, tranquilo e amigo das nuvens.'],['pompompurin','Pompompurin','🍮','Bem-humorado e fã de doces.']];
 let photoBg='pink';
 function draw(){const c=document.getElementById('sl-photo-canvas');if(!c)return;const ctx=c.getContext('2d'),p={pink:['#ffe1ed','#fff7fb'],purple:['#e8dcff','#faf5ff'],mint:['#d9f4e8','#f5fff9'],night:['#25284d','#655b91']}[photoBg];const g=ctx.createLinearGradient(0,0,900,600);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);ctx.fillStyle=g;ctx.fillRect(0,0,900,600);ctx.textAlign='center';ctx.font='bold 72px sans-serif';ctx.fillStyle=photoBg==='night'?'white':'#a45e89';ctx.fillText('♡ Sanrio Memories ♡',450,140);ctx.font='125px sans-serif';['🎀','🌷','🖤','☁️','🍮'].forEach((e,i)=>ctx.fillText(e,100+i*175,355));ctx.font='28px sans-serif';ctx.fillText(new Date().toLocaleDateString('pt-BR'),450,520)}
+function escapeHTML(value){return String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]))}
 function render(){
 const s=clone(),names={kitty:'Hello Kitty',melody:'My Melody',kuromi:'Kuromi',cinnamoroll:'Cinnamoroll',pompompurin:'Pompompurin'};
 document.getElementById('sl-level').textContent='Nível '+s.level+' · '+(s.level<3?'Exploradora':s.level<6?'Aventureira':'Estrela Sanrio');document.getElementById('sl-wallet').textContent='💗 '+s.coins;document.getElementById('sl-xp').textContent=(s.xp%100)+' / '+(s.level*100)+' XP';document.getElementById('sl-xpbar').style.width=(s.xp%100)+'%';
 document.getElementById('sl-friends').innerHTML=Object.entries(s.friendship).map(([id,n])=>'<div class="sl-friend"><span>'+names[id]+'</span><b>♡ '+n+'</b></div>').join('');
-document.getElementById('sl-inventory').innerHTML=s.inventory.map(x=>'<div class="sl-item">🎀 '+x.name+' <small>'+x.rarity+' · ×'+x.qty+'</small></div>').join('');
+document.getElementById('sl-inventory').innerHTML=s.inventory.map(x=>'<div class="sl-item">🎀 '+escapeHTML(x.name)+' <small>'+escapeHTML(x.rarity)+' · ×'+x.qty+'</small></div>').join('');
 document.getElementById('sl-quests').innerHTML=s.quests.daily.map(q=>'<div class="sl-quest"><div><b>'+q.title+'</b><small>'+q.detail+'</small></div><button data-quest="'+q.id+'" '+(q.done?'disabled':'')+'>'+(q.done?'Concluída':'+'+q.reward+' 💗')+'</button></div>').join('');
 const weatherText={sun:'☀️ Sol suave',rain:'🌧️ Chuvinha',snow:'❄️ Neve delicada',stars:'✨ Céu estrelado'};document.getElementById('sl-location').dataset.weather=s.home.weather||'sun';document.getElementById('sl-location').textContent=(weatherText[s.home.weather||'sun'])+' · '+(s.home.time==='night'?'Noite mágica':'Dia encantado');const city=document.getElementById('sl-panel-city');city.style.background=s.home.time==='night'?'linear-gradient(145deg,#33345d,#51446e)':'#fffdfd';city.style.color=s.home.time==='night'?'#fff':'#62496a';const room=document.getElementById('sl-room'),bg={clouds:'linear-gradient(135deg,#e7f4ff,#fff1f7)',berry:'linear-gradient(135deg,#ffdbe8,#fff0d9)',night:'linear-gradient(135deg,#292b59,#766b9e)',lavender:'linear-gradient(135deg,#e7ddff,#fce9fa)'};room.style.background=bg[s.home.wallpaper]||bg.clouds;room.firstElementChild.innerHTML='🪟　🌷　🌼<br><br>🛋️　🧸　🪴　'+'🌱'.repeat(Math.min(5,s.home.plants));
 document.getElementById('sl-museum').innerHTML=chars.map(([id,n,e,d])=>'<article><span>'+e+'</span><b>'+n+'</b><small>'+d+'</small><button data-favorite="'+id+'">'+(s.collections.includes('fav-'+id)?'♥ Favorito':'♡ Favoritar')+'</button><button data-gift-character="'+id+'">Presente · 10 💗</button></article>').join('');
-document.getElementById('sl-photo-gallery').innerHTML=s.photos.map((p,i)=>'<img src="'+p.data+'" alt="Foto Sanrio '+(i+1)+'">').join('');draw();
+document.getElementById('sl-photo-gallery').innerHTML=s.photos.map((p,i)=>'<img src="'+escapeHTML(p.data)+'" alt="Foto Sanrio '+(i+1)+'" loading="lazy" decoding="async">').join('');draw();
 }
 view.addEventListener('click',e=>{
 const tab=e.target.closest('[data-life-tab]');if(tab){view.querySelectorAll('[data-life-tab]').forEach(x=>x.classList.toggle('active',x===tab));view.querySelectorAll('.sl-panel').forEach(x=>x.classList.toggle('active',x.id==='sl-panel-'+tab.dataset.lifeTab));return}
