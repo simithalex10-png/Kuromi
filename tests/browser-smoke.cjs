@@ -27,7 +27,9 @@ function serve(){
   page.on('requestfailed',r=>{if(r.url().startsWith('http://127.0.0.1:4173/'))failedLocal.push(r.url()+' '+(r.failure()?.errorText||''))});
   const response=await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200,'home não carregou');
-  await page.waitForSelector('#sanrio-life-view',{timeout:10000});
+  await page.waitForFunction(()=>document.readyState==='complete',{timeout:15000});
+  const boot=await page.evaluate(()=>({ready:document.readyState,core:!!window.SanrioLife,nav:!!document.querySelector('.bottom-nav'),main:!!document.querySelector('#mainContent'),view:!!document.querySelector('#sanrio-life-view')}));
+  if(!boot.view)throw new Error('Sanrio Life não iniciou: '+JSON.stringify(boot)+'; pageErrors='+pageErrors.join(' | '));
   const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
   for(const target of navTargets){
    await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
