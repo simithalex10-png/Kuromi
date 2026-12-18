@@ -44,3 +44,10 @@ test('controles de interface têm referências a controladores',()=>{
  const js=blocks.join('\n');
  for(const attr of ['data-go','data-place','data-story','data-game-open','data-world-move','data-world-action','data-world-character','data-studio-tab','data-theme','data-album-tab','data-memory-level','data-topping'])assert.ok(js.includes(attr),'controlador ausente: '+attr);
 });
+
+test('seletores usados como coleções usam querySelectorAll',()=>{
+ const blocks=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=blocks.join('\\n');
+ const misuse=js.match(/(?<!\\$)\\$\\([^)]*\\)\\.(?:forEach|map|filter|find|some|every|reduce)\\(/g)||[];
+ assert.deepEqual(misuse,[],'querySelector retorna um elemento, não uma coleção: '+misuse.join(', '));
+});
