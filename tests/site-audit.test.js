@@ -102,3 +102,10 @@ test('estúdio de memórias comprime a foto e informa o resultado do salvamento'
  assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/id="sl-photo-status"[^>]*aria-live="polite"/);
  assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/photo-rollback/);
 });
+
+
+test('mundo 3D remove o estado de carregamento e anuncia quando está pronto',()=>{
+ assert.match(html,/threeClock=new THREE\.Clock\(\);resizeThree\(\);\$\('#threeLoading'\)\.textContent='🌸 Cenário 3D carregado!'/);
+ assert.match(html,/\$\('#threeLoading'\)\.classList\.add\('done'\);\$\('#threeStatus'\)\.textContent='🌸 Cenário 3D pronto/);
+ assert.doesNotMatch(html,/threeClock=new THREE\.Clock\(\);threeClock=new THREE\.Clock\(\)/);
+});
