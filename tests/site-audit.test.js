@@ -51,3 +51,10 @@ test('seletores usados como coleções usam querySelectorAll',()=>{
  const misuse=js.match(/(?<!\$)\$\([^)]*\)\.(?:forEach|map|filter|find|some|every|reduce)\(/g)||[];
  assert.deepEqual(misuse,[],'querySelector retorna um elemento, não uma coleção: '+misuse.join(', '));
 });
+
+test('helpers DOM singular e plural permanecem distintos',()=>{
+ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=scripts.join('\n');
+ assert.match(js,/const \$=s=>document\.querySelector\(s\),\$\$=s=>\[\.\.\.document\.querySelectorAll\(s\)\]/);
+ assert.doesNotMatch(js,/\$\$\$/,'referência com três cifrões não existe no helper DOM');
+});
