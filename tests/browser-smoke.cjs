@@ -50,6 +50,21 @@ function serve(){
   const three=await page.evaluate(()=>({available:!!window.THREE,canvas:!!document.querySelector('#threeMount canvas'),status:document.querySelector('#threeLoading')?.textContent||''}));
   if(three.available)assert.ok(three.canvas||three.status,'Three.js carregou, mas o canvas 3D não foi criado nem houve aviso.');
   else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  await page.locator('[data-go="games"]').first().evaluate(el=>el.click());
+  for(const game of ['dressup','quiz']){
+   await page.locator('[data-game-open="'+game+'"]').click();
+   assert.equal(await page.locator(game==='dressup'?'#dressupGame':'#quizGame').isVisible(),true,'Minijogo não abriu: '+game);
+  }
+  await page.locator('[data-go="album"]').first().evaluate(el=>el.click());
+  for(const tab of ['photos','memes','collections']){
+   await page.locator('[data-album-tab="'+tab+'"]').click();
+   assert.equal(await page.locator('#album-'+tab).isVisible(),true,'Aba do álbum não abriu: '+tab);
+  }
+  await page.locator('[data-go="memory"]').first().evaluate(el=>el.click());
+  for(const level of ['4','6','8']){
+   await page.locator('[data-memory-level="'+level+'"]').click();
+   assert.equal(await page.locator('#memoryBoard .memory-card').count(),Number(level)*2,'Dificuldade de memória incorreta: '+level);
+  }
   await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
   assert.equal(await page.locator('#sanrio-life-view').isVisible(),true,'Sanrio Life não abriu');
   await page.locator('[data-life-tab="home"]').click();
