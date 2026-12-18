@@ -374,7 +374,8 @@ $$('[data-friend]').forEach(b=>b.addEventListener('click',()=>talkToFriend(b.dat
  canvas.addEventListener('pointerdown',e=>{let r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;x=px;y=py;if(py<190&&px>520){done.cafe=true;reward('Você chegou ao Café da Kitty!')}else if(py<190&&px<270){done.talk=true;reward('Você visitou a casinha e encontrou uma amiga!')}else if(py<180&&px>=280&&px<=480){done.garden=true;reward('Você cuidou do jardim encantado!')}else{hint.textContent='Você caminhou até um novo cantinho. Continue explorando!'}});
  persist();draw();const obs=new MutationObserver(()=>{if($('#world').classList.contains('active')){pause();requestAnimationFrame(loop)}else pause()});obs.observe($('#world'),{attributes:true,attributeFilter:['class']});
 })();
-\n(function initGardenGame(){
+
+(function initGardenGame(){
 const canvas=$('#gardenCanvas');if(!canvas)return;const ctx=canvas.getContext('2d');const W=720,H=360;
 const hero=new Image();let heroReady=false;hero.onload=()=>heroReady=true;hero.src=playCharacters[activePlayCharacter].img;
 let running=false,score=0,remaining=45,last=0,spawn=0,frame=0,raf=0,items=[],keys={left:false,right:false},player={x:360,y:278,w:64,h:68,speed:5.2};let best=0;try{best=Number(localStorage.getItem('gardenBest')||0)}catch(e){}
