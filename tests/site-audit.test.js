@@ -46,8 +46,8 @@ test('controles de interface têm referências a controladores',()=>{
 });
 
 test('seletores usados como coleções usam querySelectorAll',()=>{
- const blocks=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc=/.test(m[1])).map(m=>m[2]);
- const js=blocks.join('\\n');
- const misuse=js.match(/(?<!\\$)\\$\\([^)]*\\)\\.(?:forEach|map|filter|find|some|every|reduce)\\(/g)||[];
+ const blocks=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc=/.test(m[1])).map(m=>m[2]);
+ const js=blocks.join('\n');
+ const misuse=js.match(/(?<!\$)\$\([^)]*\)\.(?:forEach|map|filter|find|some|every|reduce)\(/g)||[];
  assert.deepEqual(misuse,[],'querySelector retorna um elemento, não uma coleção: '+misuse.join(', '));
 });
