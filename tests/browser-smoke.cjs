@@ -38,7 +38,17 @@ function serve(){
   assert.equal(heroDecoration.before,'none','pseudo-elemento frontal do hero reapareceu');
   assert.equal(heroDecoration.after,'none','pseudo-elemento traseiro do hero reapareceu');
   assert.equal(heroDecoration.aura,false,'halo circular decorativo reapareceu junto das personagens');
-  const homeHeroDecoration=await page.locator('#home > .hero').evaluate(el=>({\n   before:getComputedStyle(el,'::before').display,\n   after:getComputedStyle(el,'::after').display,\n   beforeContent:getComputedStyle(el,'::before').content,\n   afterContent:getComputedStyle(el,'::after').content\n  }));\n  assert.equal(homeHeroDecoration.before,'none','decoração circular ::before do hero pai reapareceu');\n  assert.equal(homeHeroDecoration.after,'none','círculo decorativo ::after ainda cobre a foto das personagens');\n  assert.equal(homeHeroDecoration.beforeContent,'none','conteúdo ::before ainda está ativo no hero pai');\n  assert.equal(homeHeroDecoration.afterContent,'none','conteúdo ::after ainda está ativo no hero pai');\n  const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
+  const homeHeroDecoration=await page.locator('#home > .hero').evaluate(el=>({
+   before:getComputedStyle(el,'::before').display,
+   after:getComputedStyle(el,'::after').display,
+   beforeContent:getComputedStyle(el,'::before').content,
+   afterContent:getComputedStyle(el,'::after').content
+  }));
+  assert.equal(homeHeroDecoration.before,'none','decoração circular ::before do hero pai reapareceu');
+  assert.equal(homeHeroDecoration.after,'none','círculo decorativo ::after ainda cobre a foto das personagens');
+  assert.equal(homeHeroDecoration.beforeContent,'none','conteúdo ::before ainda está ativo no hero pai');
+  assert.equal(homeHeroDecoration.afterContent,'none','conteúdo ::after ainda está ativo no hero pai');
+  const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
   for(const target of navTargets){
    await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
    await page.waitForFunction(id=>{const el=document.getElementById(id==='sanrio-life'?'sanrio-life-view':id);return !!el&&el.classList.contains('active')},target,{timeout:3000}).catch(()=>{throw new Error('Navegação não abriu a tela: '+target)});
