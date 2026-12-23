@@ -54,7 +54,6 @@
       if (typeof value !== 'string') throw new Error('Valor inválido em ' + key);
       clean[key] = value;
     });
-    if (!Object.keys(clean).length) throw new Error('Nenhuma chave conhecida no arquivo.');
     return { exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null, entries: clean };
   }
   function restoreSnapshot(storage, snapshot) {
