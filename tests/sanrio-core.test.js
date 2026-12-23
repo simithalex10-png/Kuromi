@@ -126,6 +126,27 @@ test('reward claims are idempotent and persist in the central player state',()=>
  assert.equal(restored.api.claimReward('exploration-friend-kuromi'),true);
 });
 
+test('exploration reward claims atomically grant coins and XP exactly once',()=>{
+ const {api,values}=boot();
+ assert.equal(api.claimReward('exploration-star-northwest',{coins:5,xp:8}),true);
+ assert.equal(api.getState().coins,125);
+ assert.equal(api.getState().xp,8);
+ assert.equal(api.claimReward('exploration-star-northwest',{coins:500,xp:500}),false);
+ assert.equal(api.getState().coins,125);
+ assert.equal(api.getState().xp,8);
+ const restored=boot({sanrioLifeCore_v2:values.get('sanrioLifeCore_v2')});
+ assert.equal(restored.api.claimReward('exploration-star-northwest',{coins:5,xp:8}),false);
+ assert.equal(restored.api.getState().coins,125);
+});
+
+test('exploration reward and ledger roll back together when storage fails',()=>{
+ const {api,localStorage}=boot();
+ const before=api.getState();
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.claimReward('exploration-star-northwest',{coins:5,xp:8}),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
+});
+
 test('reward claims reject invalid identifiers and roll back when storage fails',()=>{
  const {api,localStorage}=boot();
  assert.equal(api.claimReward(''),false);
