@@ -97,6 +97,26 @@ function serve(){
     assert.ok(interaction.waveUntil>interaction.elapsed,'Personagem não iniciou a animação de aceno: '+name);
    }
   }else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
+  await page.waitForFunction(()=>!!window.SanrioExploration,null,{timeout:5000});
+  await page.evaluate(()=>SanrioExploration.enter());
+  await page.waitForFunction(()=>document.getElementById('sanrio-explore-hud')?.classList.contains('active'),null,{timeout:3000});
+  const explorationStart=await page.evaluate(()=>({active:SanrioExploration.active,player:!!SanrioExploration.player,joystick:!!document.getElementById('ex-stick'),interactDisabled:document.getElementById('ex-interact').disabled}));
+  assert.equal(explorationStart.active,true,'Modo de exploração não iniciou');
+  assert.equal(explorationStart.player,true,'Avatar provisório não foi criado');
+  assert.equal(explorationStart.joystick,true,'Joystick móvel não foi criado');
+  await page.keyboard.down('w');await page.keyboard.down('d');await page.waitForTimeout(450);await page.keyboard.up('w');await page.keyboard.up('d');
+  const moved=await page.evaluate(()=>({x:SanrioExploration.player.position.x,z:SanrioExploration.player.position.z}));
+  assert.ok(moved.x>0&&moved.z<3.55,'Controles de teclado não moveram o personagem diagonalmente: '+JSON.stringify(moved));
+  await page.evaluate(()=>SanrioExploration.player.position.set(0,0,-2.35));
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('#ex-interact').isEnabled(),true,'Interação por proximidade não foi ativada');
+  await page.locator('#ex-interact').click();
+  const friendshipAfterTalk=await page.evaluate(()=>SanrioLife.getState().friendship.kuromi);
+  assert.equal(friendshipAfterTalk,2,'Conversa inicial não atualizou a amizade no estado central');
+  await page.locator('#ex-interact').click();
+  assert.equal(await page.evaluate(()=>SanrioLife.getState().friendship.kuromi),2,'Repetir conversa duplicou a recompensa de amizade');
+  await page.locator('#ex-exit').click();
+  assert.equal(await page.evaluate(()=>SanrioExploration.active),false,'Sair da exploração não encerrou o modo');
   await page.locator('[data-studio-tab="particles"]').click();
   await page.context().grantPermissions(['camera'],{origin:'http://127.0.0.1:4173'});
   const cameraRace=await page.evaluate(async()=>{
