@@ -245,6 +245,7 @@ function serve(){
   await page.evaluate(()=>{SanrioLife.addCoins(7);SanrioLife.addFriendship('kitty',2)});
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.readyState==='complete'&&!!window.SanrioLife,null,{timeout:15000});
+  await page.waitForFunction(()=>!!window.SanrioExploration,null,{timeout:5000});
   const afterPersist=await page.evaluate(()=>({coins:SanrioLife.getState().coins,kitty:SanrioLife.getState().friendship.kitty}));
   assert.equal(afterPersist.coins,beforePersist+7,'Moedas não persistiram após recarregar.');
   assert.equal(afterPersist.kitty,2,'Amizade não persistiu após recarregar.');
