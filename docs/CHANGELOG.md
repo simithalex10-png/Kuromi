@@ -17,7 +17,9 @@
 ### Validação e publicação
 - CI e publicação GitHub Pages aprovados para `ff6ee3c`.
 - Smoke test de navegador executado em Chromium com viewport móvel simulada.
-- PR #19 adiciona correção e regressões para os botões de nova tentativa da Cafeteria Express e do Ritmo da Kuromi; consultar o CI antes de integrar.
+- PR #19 integrada em `b22e752`; corrigidos os botões de nova tentativa da Cafeteria Express e do Ritmo da Kuromi.
+- Smoke test valida erro, reinício, resposta correta e recompensa nos dois minijogos.
+- Teste de movimento por teclado tornado determinístico para reduzir flakiness no Chromium móvel.
 
 ## Limitações conhecidas
 
