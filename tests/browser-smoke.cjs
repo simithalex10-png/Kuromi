@@ -208,7 +208,7 @@ function serve(){
   await page.locator('#sl-rhythm-ready').click();
   assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
   await page.locator('#sl-game-stage [data-rhythm]').first().evaluate(button=>{
-   const first=document.querySelector('.sl-rhythm-seq').textContent.trim().split(/\\s+/)[0];
+   const first=document.querySelector('.sl-rhythm-seq').textContent.trim().split('　')[0];
    const wrong=[...document.querySelectorAll('#sl-game-stage [data-rhythm]')].find(item=>item.dataset.rhythm!==first);
    wrong.click();
   });
