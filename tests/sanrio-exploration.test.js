@@ -35,3 +35,11 @@ test('exploration exposes matching dialogue entries for all five 3D friends',()=
  for(const id of ['kitty','melody','kuromi','cinnamoroll','pompompurin']) assert.ok(source.includes("id:'"+id+"'"), 'missing exploration id '+id);
  for(const name of ['Hello Kitty','My Melody','Kuromi','Cinnamoroll','Pompompurin']) assert.ok(source.includes("name:'"+name+"'"), 'missing dialogue for '+name);
 });
+
+test('exploration declares persistent dream-star collectibles and central rewards',()=>{
+ const source=fs.readFileSync('js/sanrio-exploration.js','utf8');
+ assert.match(source,/const starLocations=\[/);
+ assert.match(source,/exploration-star-\'+star\.id/);
+ assert.match(source,/remainingStars/);
+ assert.match(source,/ex-stars/);
+});
