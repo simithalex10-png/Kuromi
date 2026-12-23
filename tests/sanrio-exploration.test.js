@@ -39,7 +39,7 @@ test('exploration exposes matching dialogue entries for all five 3D friends',()=
 test('exploration declares persistent dream-star collectibles and central rewards',()=>{
  const source=fs.readFileSync('js/sanrio-exploration.js','utf8');
  assert.match(source,/const starLocations=\[/);
- assert.match(source,/exploration-star-\'+star\.id/);
+ assert.ok(source.includes("'exploration-star-'+star.id"));
  assert.match(source,/remainingStars/);
  assert.match(source,/ex-stars/);
 });
