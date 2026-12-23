@@ -57,11 +57,11 @@ test('recusa exportação acima do limite sem produzir arquivo incompleto', () =
 });
 
 test('rollback restaura as chaves anteriores após falha parcial de cota', () => {
-  const before = { sanrioLifeCore_v2: 'save-antigo', sanrioWorldSave: 'mundo-antigo', memoryBestEasy: '7', unrelated: 'não tocar' };
+  const before = { sanrioLifeCore_v2: '{"coins":90}', sanrioWorldSave: '{"level":2}', memoryBestEasy: '7', unrelated: 'não tocar' };
   const storage = makeStorage(before, { failWriteAt: 2 });
   const incoming = JSON.stringify({
     format: Vault.FORMAT, version: Vault.VERSION, exportedAt: new Date().toISOString(),
-    entries: { sanrioLifeCore_v2: 'save-novo', sanrioArcadeSave: 'arcade-novo' }
+    entries: { sanrioLifeCore_v2: '{"coins":1}', sanrioArcadeSave: '{"score":1}' }
   });
   assert.throws(() => Vault.importSave(storage, incoming), /Estado anterior restaurado/);
   assert.deepEqual(storage.snapshot(), before);
