@@ -18,7 +18,7 @@ const starLocations=[
 {id:'northwest',x:-3.55,z:3.55},{id:'northeast',x:3.55,z:3.55},
 {id:'west',x:-3.72,z:1.75},{id:'east',x:3.72,z:1.75},
 {id:'southwest',x:-3.55,z:-3.55},{id:'southeast',x:3.55,z:-3.55},
-{id:'north',x:0,z:3.92},{id:'south',x:0,z:-3.92}
+{id:'north',x:1.2,z:3.8},{id:'south',x:0,z:-3.92}
 ];
 function addStyles(){if($('sanrio-explore-style'))return;const s=document.createElement('style');s.id='sanrio-explore-style';s.textContent=`
 #sanrio-explore-hud{position:absolute;inset:10px;z-index:5;pointer-events:none;display:none;font:800 12px 'DM Sans',sans-serif;color:#594361}
