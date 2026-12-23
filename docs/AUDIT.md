@@ -19,7 +19,7 @@
 - O CI do commit `ff6ee3c` terminou com sucesso para verificações JavaScript e publicação GitHub Pages.
 - O smoke test Playwright usa Chromium em viewport móvel de 390 × 844, com câmera simulada.
 - O teste de navegador valida navegação, telas, histórias, minijogos, personagens 3D, interações, exploração, persistência após reload, fotografia e importação de backup.
-- A PR #19 foi aberta para corrigir os botões de nova tentativa da Cafeteria Express e do Ritmo da Kuromi. O resultado final do CI dessa PR deve ser consultado antes de integração.
+- A PR #19 foi integrada em `b22e752756797e2ccfd250858924ff3ded1b38a4`. O CI completo do commit `28cb476` passou, incluindo smoke test Playwright em viewport móvel, testes de retry e conclusão das rodadas da cafeteria e do ritmo.
 
 ## Pendências e limitações não validadas
 
