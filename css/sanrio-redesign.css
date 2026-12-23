@@ -10,7 +10,7 @@ main{padding:30px 0 110px}.view{min-height:55vh}
 .hero{min-height:390px;border:1px solid #fffffffa;border-radius:34px;background:radial-gradient(circle at 82% 22%,#ffffffcc,transparent 24%),linear-gradient(118deg,#ffeaf2,#f0eaff 56%,#fff1e6);box-shadow:0 22px 60px #6f49771f}
 .hero>div:first-child{position:relative;z-index:2}.hero h1{color:#4a3853;letter-spacing:-.055em}.hero h1 span{background:linear-gradient(100deg,#c46f9d,#987dc8 65%,#b58aab);background-clip:text}.hero p{font-size:14px;line-height:1.85;color:#796c82}
 .hero .cta{min-height:46px;padding:13px 19px;transition:transform .2s,box-shadow .2s}.hero .cta:hover{transform:translateY(-2px);box-shadow:0 12px 25px #b18bbd55}
-.duo{position:relative}.duo:after{content:"";position:absolute;width:75%;height:72%;left:13%;bottom:5%;z-index:0;border-radius:50%;background:radial-gradient(ellipse,#fff9,#f5dced77 48%,transparent 72%);filter:blur(8px)}.duo img{position:relative;z-index:1}
+.duo{position:relative}/* Removed: legacy circular aura obscured the character artwork. */.duo img{position:relative;z-index:1}
 .life-friends,.music-card,.music-miku-feature{border:1px solid #fffffffa;border-radius:28px;box-shadow:var(--sl-soft-shadow);backdrop-filter:blur(12px)}
 .life-friends{margin:26px 0 14px;padding:clamp(19px,3vw,30px);background:linear-gradient(125deg,#fffafcf0,#f5f0fff0 62%,#fff9f2f0)}
 .life-heading h2,.section-head h2{color:#4c3b55;letter-spacing:-.025em}.life-pair{gap:16px}

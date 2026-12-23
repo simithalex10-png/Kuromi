@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='sanrio-life-shell-v5';
+const CACHE='sanrio-life-shell-v6';
 const SHELL=[
  './','./index.html','./js/sanrio-core.js','./js/save-vault.js',
  './css/sanrio-life.css','./css/sanrio-redesign.css','./css/sanrio-life-polish.css',
