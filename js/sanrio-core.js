@@ -67,9 +67,9 @@ importInput.addEventListener('change',async event=>{
   return;
  }
  try{
+  window.SanrioSaveVault.download(localStorage,document,'sanrio-life-pre-import-backup.json');
   const json=await window.SanrioSaveVault.readFile(file,window);
   window.SanrioSaveVault.parseAndValidate(json);
-  window.SanrioSaveVault.download(localStorage,document,'sanrio-life-pre-import-backup.json');
   const result=window.SanrioSaveVault.importSave(localStorage,json);
   vaultStatus.textContent='Backup anterior baixado. Save importado ('+result.imported.length+' chaves). Recarregando o jogo…';
   window.location.reload();
