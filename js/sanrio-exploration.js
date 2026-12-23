@@ -10,7 +10,9 @@ const obstacles=[{x:-3.15,z:-.9,w:.85,d:.85},{x:3.05,z:1.05,w:1,d:.75},{x:.15,z:
 const friends=[
 {id:'kitty',name:'Hello Kitty',x:-2.25,z:.35,line:'Olá! Que bom encontrar você por aqui. Vamos deixar esta praça ainda mais bonita?',reply:'Adoro quando fazemos coisas boas juntos!'},
 {id:'melody',name:'My Melody',x:2.15,z:.45,line:'Oi! Eu estava cuidando das flores. Você gosta deste jardim?',reply:'Fico feliz que tenha vindo conversar comigo!'},
-{id:'kuromi',name:'Kuromi',x:0,z:-2.35,line:'Ei! Estava achando que você não teria coragem de vir falar comigo.',reply:'Hehe. Você até que é uma boa companhia.'}
+{id:'kuromi',name:'Kuromi',x:0,z:-2.35,line:'Ei! Estava achando que você não teria coragem de vir falar comigo.',reply:'Hehe. Você até que é uma boa companhia.'},
+{id:'cinnamoroll',name:'Cinnamoroll',x:-3.15,z:-2.55,line:'Olá! Estava descansando nas nuvens. Quer explorar a praça comigo?',reply:'Que passeio gostoso! Vamos voar até as nuvens outra hora.'},
+{id:'pompompurin',name:'Pompompurin',x:3.15,z:-2.55,line:'Oi! Trouxe meu chapéu favorito. Quer fazer uma pausa e conversar?',reply:'Adorei nosso papo! Uma pausa com amigos sempre melhora o dia.'}
 ];
 function addStyles(){if($('sanrio-explore-style'))return;const s=document.createElement('style');s.id='sanrio-explore-style';s.textContent=`
 #sanrio-explore-hud{position:absolute;inset:10px;z-index:5;pointer-events:none;display:none;font:800 12px 'DM Sans',sans-serif;color:#594361}
