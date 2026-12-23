@@ -72,7 +72,8 @@ test('orbe pulsante central permanece removido do palco 3D e halos do hero ficam
 
 test('service worker atualiza recursos publicados em vez de servir CSS/JS antigos primeiro',()=>{
  const sw=fs.readFileSync('sw.js','utf8');
- assert.match(sw,/sanrio-life-shell-v6/,'a versão do cache precisa invalidar a versão anterior');
+ assert.match(sw,/sanrio-life-shell-v7/,'a versão do cache precisa invalidar a versão anterior');
+ assert.match(sw,/\.\/js\/sanrio-exploration\.js/,'o controlador de exploração precisa estar disponível no cache offline');
  assert.match(sw,/sanrio-life-polish\.css/,'o CSS de acabamento precisa entrar no cache offline');
  assert.match(sw,/const response=await fetch\(request\)/,'os recursos devem tentar a rede antes do cache');
  assert.match(sw,/catch\(error\)\{\s*const cached=await cache\.match\(request\)/,'o cache deve ser usado como fallback offline');
