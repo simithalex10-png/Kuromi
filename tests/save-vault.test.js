@@ -76,3 +76,19 @@ test('permite backup vazio de um perfil novo e restaura o estado vazio', () => {
   assert.equal(storage.getItem('sanrioWorldSave'), null);
   assert.equal(storage.getItem('unrelated'), null);
 });
+
+
+test('recusa conteúdo JSON corrompido em chaves estruturadas antes de alterar o perfil', () => {
+  const storage = makeStorage({ sanrioLifeCore_v2: '{"coins":12}' });
+  const bad = JSON.stringify({ format: Vault.FORMAT, version: Vault.VERSION, entries: { sanrioLifeCore_v2: '{corrompido' } });
+  assert.throws(() => Vault.importSave(storage, bad), /Conteúdo JSON corrompido/);
+  assert.equal(storage.getItem('sanrioLifeCore_v2'), '{"coins":12}');
+});
+
+test('usa FileReader quando File.text não está disponível', async () => {
+  class FakeReader {
+    readAsText(file) { this.result = file.contents; this.onload(); }
+  }
+  const result = await Vault.readFile({ contents: '{"ok":true}' }, { FileReader: FakeReader });
+  assert.equal(result, '{"ok":true}');
+});
