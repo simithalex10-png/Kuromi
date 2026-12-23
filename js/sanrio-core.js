@@ -48,8 +48,34 @@ view.innerHTML=`
 <section class="sl-panel" id="sl-panel-home"><h2>Meu cantinho</h2><p>Escolha um papel de parede e cultive seu jardim.</p><div class="sl-room" id="sl-room"><div>🪟　🌷<br><br>🛋️　🧸　🪴</div></div><div class="sl-decor"><button data-wallpaper="clouds">☁️ Céu fofo · grátis</button><button data-wallpaper="berry">🍓 Moranguinho · 25 💗</button><button data-wallpaper="night">🌙 Noite estrelada · 40 💗</button><button data-wallpaper="lavender">💜 Lavanda · 30 💗</button></div><div class="sl-actions"><button id="sl-garden">🌱 Plantar flor · 10 💗</button><button id="sl-gift">🎁 Presente surpresa · 20 💗</button></div></section>
 <section class="sl-panel" id="sl-panel-museum"><h2>Museu de personagens</h2><p>Conheça o elenco, favorite e entregue presentes.</p><div class="sl-museum" id="sl-museum"></div></section>
 <section class="sl-panel" id="sl-panel-arcade"><h2>Arcade Sanrio</h2><p>Três desafios rápidos com recompensas integradas ao seu perfil.</p><div class="sl-arcade-games"><article><span>🍰</span><b>Cafeteria express</b><small>Monte o pedido certo.</small><button id="sl-cafe-start">Começar</button></article><article><span>🎵</span><b>Ritmo da Kuromi</b><small>Repita a sequência.</small><button id="sl-rhythm-start">Começar</button></article><article><span>👗</span><b>Desfile Sanrio</b><small>Escolha um look para o tema.</small><button id="sl-fashion-start">Começar</button></article></div><div class="sl-game-stage" id="sl-game-stage">Escolha um desafio para começar. ♡</div></section><section class="sl-panel" id="sl-panel-photo"><h2>Estúdio de memórias</h2><p>Escolha um cenário e crie uma lembrança para salvar no aparelho.</p><canvas id="sl-photo-canvas" width="900" height="600"></canvas><div class="sl-decor"><button data-photo-bg="pink">🌸 Jardim rosa</button><button data-photo-bg="purple">💜 Céu lilás</button><button data-photo-bg="mint">🍃 Bosque menta</button><button data-photo-bg="night">🌙 Noite mágica</button></div><button id="sl-photo-save">📥 Salvar fotografia</button><p id="sl-photo-status" class="sl-muted" role="status" aria-live="polite">As fotos ficam neste aparelho.</p><div id="sl-photo-gallery" class="sl-photo-gallery"></div></section>
-<p class="sl-footnote">Seu progresso é salvo neste navegador. A sincronização entre aparelhos exige uma conta e um servidor, ainda não configurados.</p>`;
+<div class="sl-vault-actions" aria-label="Backup do progresso"><button id="sl-export" type="button">⬇ Exportar save</button><label for="sl-import">⬆ Importar save<input id="sl-import" type="file" accept="application/json,.json" hidden></label></div><p id="sl-vault-status" class="sl-muted" role="status" aria-live="polite">Seu backup fica em um arquivo no aparelho. Nada é enviado para a internet.</p><p class="sl-footnote">Seu progresso é salvo neste navegador. A sincronização entre aparelhos exige uma conta e um servidor, ainda não configurados.</p>`;
 main.appendChild(view);
+const exportButton=view.querySelector('#sl-export');
+const importInput=view.querySelector('#sl-import');
+const vaultStatus=view.querySelector('#sl-vault-status');
+exportButton.addEventListener('click',()=>{
+ try{
+  const json=window.SanrioSaveVault.download(localStorage,document);
+  vaultStatus.textContent='Backup exportado com sucesso ('+new Blob([json]).size+' bytes). Guarde o arquivo em um local seguro.';
+ }catch(error){vaultStatus.textContent='Não foi possível exportar: '+error.message}
+});
+importInput.addEventListener('change',async event=>{
+ const file=event.target.files&&event.target.files[0];
+ if(!file)return;
+ if(!window.confirm('Importar este save substituirá o progresso atual deste navegador. Continuar?')){
+  event.target.value='';
+  return;
+ }
+ try{
+  window.SanrioSaveVault.download(localStorage,document,'sanrio-life-pre-import-backup.json');
+  const json=await window.SanrioSaveVault.readFile(file,window);
+  window.SanrioSaveVault.parseAndValidate(json);
+  const result=window.SanrioSaveVault.importSave(localStorage,json);
+  vaultStatus.textContent='Backup anterior baixado. Save importado ('+result.imported.length+' chaves). Recarregando o jogo…';
+  window.location.reload();
+ }catch(error){vaultStatus.textContent='Não foi possível importar: '+error.message}
+ finally{event.target.value=''}
+});
 const chars=[['kitty','Hello Kitty','🎀','Amável, curiosa e sempre pronta para ajudar.'],['melody','My Melody','🌷','Doce, gentil e apaixonada por flores.'],['kuromi','Kuromi','🖤','Ousada, divertida e leal.'],['cinnamoroll','Cinnamoroll','☁️','Sonhador, tranquilo e amigo das nuvens.'],['pompompurin','Pompompurin','🍮','Bem-humorado e fã de doces.']];
 let photoBg='pink';
 function draw(){const c=document.getElementById('sl-photo-canvas');if(!c)return;const ctx=c.getContext('2d'),p={pink:['#ffe1ed','#fff7fb'],purple:['#e8dcff','#faf5ff'],mint:['#d9f4e8','#f5fff9'],night:['#25284d','#655b91']}[photoBg];const g=ctx.createLinearGradient(0,0,900,600);g.addColorStop(0,p[0]);g.addColorStop(1,p[1]);ctx.fillStyle=g;ctx.fillRect(0,0,900,600);ctx.textAlign='center';ctx.font='bold 72px sans-serif';ctx.fillStyle=photoBg==='night'?'white':'#a45e89';ctx.fillText('♡ Sanrio Memories ♡',450,140);ctx.font='125px sans-serif';['🎀','🌷','🖤','☁️','🍮'].forEach((e,i)=>ctx.fillText(e,100+i*175,355));ctx.font='28px sans-serif';ctx.fillText(new Date().toLocaleDateString('pt-BR'),450,520)}

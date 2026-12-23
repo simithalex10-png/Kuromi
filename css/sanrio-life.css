@@ -43,3 +43,9 @@
 .sl-game-stage h3{margin:4px 0 8px;font-size:17px}.sl-game-stage p{font-size:12px}.sl-game-options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .sl-game-options button{font-size:12px}.sl-rhythm-seq{font-size:22px;letter-spacing:2px}
 @media(max-width:620px){.sl-arcade-games{grid-template-columns:1fr}.sl-arcade-games article{display:grid;grid-template-columns:42px 1fr auto;align-items:center}.sl-arcade-games article>span{grid-row:span 2}.sl-arcade-games small{min-height:0}}
+
+/* Backup local do progresso */
+.sl-vault-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:14px 0 6px}
+.sl-vault-actions button,.sl-vault-actions label{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #efdce9;border-radius:13px;padding:11px 15px;background:#fff3f9;color:#925b80;font:800 12px 'DM Sans',sans-serif;cursor:pointer}
+.sl-vault-actions button:focus-visible,.sl-vault-actions label:focus-within{outline:3px solid #a783d3;outline-offset:3px}
+#sl-vault-status{text-align:center;min-height:18px;font-size:11px;line-height:1.5}

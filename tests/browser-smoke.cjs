@@ -189,6 +189,31 @@ function serve(){
   const afterPersist=await page.evaluate(()=>({coins:SanrioLife.getState().coins,kitty:SanrioLife.getState().friendship.kitty}));
   assert.equal(afterPersist.coins,beforePersist+7,'Moedas não persistiram após recarregar.');
   assert.equal(afterPersist.kitty,2,'Amizade não persistiu após recarregar.');
+  await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
+  const originalCoins=await page.evaluate(()=>SanrioLife.getState().coins);
+  page.once('dialog',dialog=>dialog.accept());
+  const [invalidBackupDownload]=await Promise.all([
+   page.waitForEvent('download'),
+   page.locator('#sl-import').setInputFiles({name:'corrompido.json',mimeType:'application/json',buffer:Buffer.from('{')})
+  ]);
+  assert.equal(invalidBackupDownload.suggestedFilename(),'sanrio-life-pre-import-backup.json','Backup anterior não foi baixado antes da validação do arquivo.');
+  await page.waitForFunction(()=>document.querySelector('#sl-vault-status')?.textContent.includes('JSON inválido'),null,{timeout:5000});
+  assert.equal(await page.evaluate(()=>SanrioLife.getState().coins),originalCoins,'Arquivo corrompido alterou o progresso.');
+  const modifiedBackup=await page.evaluate(()=>{
+   const data=JSON.parse(SanrioSaveVault.exportSave(localStorage));
+   const core=JSON.parse(data.entries.sanrioLifeCore_v2);
+   core.coins=777;
+   data.entries.sanrioLifeCore_v2=JSON.stringify(core);
+   return JSON.stringify(data);
+  });
+  page.once('dialog',dialog=>dialog.accept());
+  const [preImportDownload]=await Promise.all([
+   page.waitForEvent('download'),
+   page.locator('#sl-import').setInputFiles({name:'save-de-teste.json',mimeType:'application/json',buffer:Buffer.from(modifiedBackup)})
+  ]);
+  assert.equal(preImportDownload.suggestedFilename(),'sanrio-life-pre-import-backup.json','Backup anterior não foi exportado antes da restauração.');
+  await page.waitForFunction(()=>window.SanrioLife?.getState().coins===777,null,{timeout:10000});
+  assert.equal(await page.evaluate(()=>SanrioLife.getState().coins),777,'Save importado não foi aplicado após recarregar.');
   assert.deepEqual(failedLocal,[],'Recursos locais falharam: '+failedLocal.join(', '));
   assert.deepEqual(pageErrors,[],'Erros JavaScript em execução: '+pageErrors.join(' | '));
   process.stdout.write(JSON.stringify({status:'passed',viewport:'iPhone 390x844',navigationTargets:navTargets.length,mapDestinations:places.length,storyChoices:storyIds.length,worldCharacters:worldCharacters.length,playCharacters:playCharacters.length,studioTabs:tabs.length,three,themes:themes.length,camera:'fake-device-started-and-stopped',lifeTabs:5,lifeArcadeGames:3,jsErrors:pageErrors.length,localRequestFailures:failedLocal.length},null,2)+'\n');
