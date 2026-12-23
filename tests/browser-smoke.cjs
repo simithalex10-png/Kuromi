@@ -104,9 +104,9 @@ function serve(){
   assert.equal(explorationStart.active,true,'Modo de exploração não iniciou');
   assert.equal(explorationStart.player,true,'Avatar provisório não foi criado');
   assert.equal(explorationStart.joystick,true,'Joystick móvel não foi criado');
-  await page.keyboard.down('w');await page.keyboard.down('d');
+  await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'w',bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'d',bubbles:true,cancelable:true}))});
   await page.waitForFunction(()=>SanrioExploration.player.position.x>0&&SanrioExploration.player.position.z<3.55,null,{timeout:3000});
-  await page.keyboard.up('w');await page.keyboard.up('d');
+  await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key:'d',bubbles:true}))});
   const moved=await page.evaluate(()=>({x:SanrioExploration.player.position.x,z:SanrioExploration.player.position.z}));
   assert.ok(moved.x>0&&moved.z<3.55,'Controles de teclado não moveram o personagem diagonalmente: '+JSON.stringify(moved));
   await page.evaluate(()=>SanrioExploration.player.position.set(0,0,-2.35));
