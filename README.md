@@ -58,3 +58,13 @@ O site é publicado automaticamente pela GitHub Action **Publish Kuromi site** q
 Site: https://simithalex10-png.github.io/Kuromi/
 
 Acompanhe as verificações na aba **Actions** do repositório.
+
+## Backup e restauração do progresso
+
+Na tela **Sanrio Life**, use **Exportar save** para baixar um arquivo JSON versionado com as chaves locais de progresso reconhecidas pelo jogo. Guarde uma cópia fora do navegador, por exemplo em Arquivos/iCloud Drive ou em outro dispositivo.
+
+Use **Importar save** para restaurar um arquivo exportado anteriormente. A importação valida formato, versão, tamanho e chaves permitidas; restaura o snapshot e remove chaves de progresso reconhecidas que não existiam no backup. Chaves desconhecidas do navegador não são alteradas. A operação guarda o estado anterior em memória e tenta rollback se o armazenamento falhar.
+
+O limite atual do arquivo é 4 MiB. Saves com fotos grandes podem ultrapassá-lo; nesse caso a exportação é recusada, sem produzir um backup incompleto. O Save Vault é backup manual local, não sincronização entre aparelhos. As fotos continuam no save atual e a migração para IndexedDB fica como etapa futura.
+
+O fluxo tem testes automatizados em Node.js. Ainda precisa de validação em Safari/iPhone físico.
