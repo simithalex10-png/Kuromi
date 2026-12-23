@@ -82,9 +82,9 @@ function serve(){
    assert.ok(three.canvasWidth>0&&three.canvasHeight>0,'Canvas 3D sem dimensões de renderização.');
    assert.equal(three.loadingDone,true,'A tela 3D ainda está presa no estado de carregamento.');
    assert.equal(three.ready,true,'O cenário não marcou sua inicialização como concluída.');
-   assert.deepEqual(three.characters.map(c=>c.name).sort(),['Hello Kitty','Kuromi','My Melody'],'Os três personagens 3D não foram montados.');
+   assert.deepEqual(three.characters.map(c=>c.name).sort(),['Cinnamoroll','Hello Kitty','Kuromi','My Melody','Pompompurin'],'Os cinco personagens 3D não foram montados.');
    assert.ok(three.characters.every(c=>c.arms===2),'Personagens 3D sem os dois braços animáveis.');
-   for(const name of ['Hello Kitty','My Melody','Kuromi']){
+   for(const name of ['Hello Kitty','My Melody','Kuromi','Cinnamoroll','Pompompurin']){
     const interaction=await page.evaluate(character=>{
      const friend=threeGroup.children.find(o=>o.userData.friendName===character);
      const point=friend.localToWorld(new THREE.Vector3(0,1.45,0)).project(threeCamera);
