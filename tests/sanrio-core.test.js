@@ -75,6 +75,28 @@ test('inventory quantity and collection identifiers stay bounded',()=>{
  assert.equal(api.addCollection('fav-kuromi'),false);
 });
 
+test('failed core mutations roll back coins, XP, friendship, inventory, home and quests',()=>{
+ const {api,localStorage}=boot();
+ const before=api.getState();
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.addCoins(25),false);
+ assert.equal(api.addXp(25),false);
+ assert.equal(api.spendCoins(10),false);
+ assert.equal(api.addFriendship('kitty',2),false);
+ assert.equal(api.addItem({id:'quota-item',name:'Item de teste'}),false);
+ assert.equal(api.setHome('wallpaper','berry'),false);
+ assert.equal(api.completeQuest('visit-world'),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
+});
+
+test('failed reward claim preserves previously persisted reward identifiers',()=>{
+ const {api,localStorage}=boot();
+ assert.equal(api.claimReward('already-claimed'),true);
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.claimReward('new-reward'),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState().claimedRewards)),['already-claimed']);
+});
+
 test('failed photo persistence rolls back instead of showing an unsaved photo',()=>{
  const {api,localStorage}=boot();
  localStorage.setItem=()=>{throw new Error('quota exceeded')};
