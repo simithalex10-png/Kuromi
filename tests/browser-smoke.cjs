@@ -102,7 +102,7 @@ function serve(){
   const cameraRace=await page.evaluate(async()=>{
    const media=navigator.mediaDevices,original=media.getUserMedia;let calls=0;
    Object.defineProperty(media,'getUserMedia',{configurable:true,value:()=>{calls++;return new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('simulated permission denial'),{name:'NotAllowedError'})),140))}});
-   document.getElementById('cameraStart').click();document.getElementById('cameraStart').click();
+   void window.startParticles();void window.startParticles();
    await new Promise(resolve=>setTimeout(resolve,35));const during=calls;
    await new Promise(resolve=>setTimeout(resolve,170));
    Object.defineProperty(media,'getUserMedia',{configurable:true,value:original});
