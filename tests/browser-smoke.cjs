@@ -192,7 +192,11 @@ function serve(){
   await page.locator('[data-go="sanrio-life"]').first().evaluate(el=>el.click());
   const originalCoins=await page.evaluate(()=>SanrioLife.getState().coins);
   page.once('dialog',dialog=>dialog.accept());
-  await page.locator('#sl-import').setInputFiles({name:'corrompido.json',mimeType:'application/json',buffer:Buffer.from('{')});
+  const [invalidBackupDownload]=await Promise.all([
+   page.waitForEvent('download'),
+   page.locator('#sl-import').setInputFiles({name:'corrompido.json',mimeType:'application/json',buffer:Buffer.from('{')})
+  ]);
+  assert.equal(invalidBackupDownload.suggestedFilename(),'sanrio-life-pre-import-backup.json','Backup anterior não foi baixado antes da validação do arquivo.');
   await page.waitForFunction(()=>document.querySelector('#sl-vault-status')?.textContent.includes('JSON inválido'),null,{timeout:5000});
   assert.equal(await page.evaluate(()=>SanrioLife.getState().coins),originalCoins,'Arquivo corrompido alterou o progresso.');
   const modifiedBackup=await page.evaluate(()=>{
