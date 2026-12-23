@@ -109,3 +109,8 @@ test('mundo 3D remove o estado de carregamento e anuncia quando está pronto',()
  assert.match(html,/\$\('#threeLoading'\)\.classList\.add\('done'\)/);
  assert.doesNotMatch(html,/threeClock=new THREE\.Clock\(\);threeClock=new THREE\.Clock\(\)/);
 });
+
+
+test('decorative pseudo-elements are disabled on the home hero parent',()=>{
+ assert.match(fs.readFileSync('css/sanrio-life-polish.css','utf8'),/#home > \.hero::before,[\s\S]*?#home > \.hero::after\{[\s\S]*?content:none!important;[\s\S]*?display:none!important;/);
+});

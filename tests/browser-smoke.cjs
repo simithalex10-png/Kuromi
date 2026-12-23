@@ -38,6 +38,16 @@ function serve(){
   assert.equal(heroDecoration.before,'none','pseudo-elemento frontal do hero reapareceu');
   assert.equal(heroDecoration.after,'none','pseudo-elemento traseiro do hero reapareceu');
   assert.equal(heroDecoration.aura,false,'halo circular decorativo reapareceu junto das personagens');
+  const homeHeroDecoration=await page.locator('#home > .hero').evaluate(el=>({
+   before:getComputedStyle(el,'::before').display,
+   after:getComputedStyle(el,'::after').display,
+   beforeContent:getComputedStyle(el,'::before').content,
+   afterContent:getComputedStyle(el,'::after').content
+  }));
+  assert.equal(homeHeroDecoration.before,'none','decoração circular ::before do hero pai reapareceu');
+  assert.equal(homeHeroDecoration.after,'none','círculo decorativo ::after ainda cobre a foto das personagens');
+  assert.equal(homeHeroDecoration.beforeContent,'none','conteúdo ::before ainda está ativo no hero pai');
+  assert.equal(homeHeroDecoration.afterContent,'none','conteúdo ::after ainda está ativo no hero pai');
   const navTargets=await page.locator('[data-go]').evaluateAll(els=>[...new Set(els.map(e=>e.dataset.go))]);
   for(const target of navTargets){
    await page.locator('[data-go="'+target+'"]').first().evaluate(el=>el.click());
