@@ -8,7 +8,7 @@ const redesign = fs.readFileSync('css/sanrio-redesign.css', 'utf8');
 const polish = fs.readFileSync('css/sanrio-life-polish.css', 'utf8');
 
 test('character poster aura from the redesign layer is explicitly disabled by the final polish layer', () => {
-  assert.match(redesign, /\.duo:after\s*\{[^}]*radial-gradient/s, 'the legacy aura source should remain identifiable');
+  assert.doesNotMatch(redesign, /\.duo:after\s*\{/, 'the legacy circular aura source must be removed, not merely hidden');
   const redesignLink = html.indexOf('css/sanrio-redesign.css');
   const polishLink = html.indexOf('css/sanrio-life-polish.css');
   assert.ok(redesignLink >= 0 && polishLink > redesignLink, 'the override stylesheet must load after the redesign stylesheet');
