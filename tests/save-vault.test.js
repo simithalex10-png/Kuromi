@@ -66,3 +66,13 @@ test('rollback restaura as chaves anteriores após falha parcial de cota', () =>
   assert.throws(() => Vault.importSave(storage, incoming), /Estado anterior restaurado/);
   assert.deepEqual(storage.snapshot(), before);
 });
+
+test('permite backup vazio de um perfil novo e restaura o estado vazio', () => {
+  const emptyBackup = Vault.exportSave(makeStorage({ unrelated: 'não exportar' }));
+  const storage = makeStorage({ sanrioLifeCore_v2: 'progresso', sanrioWorldSave: 'mundo' });
+  const result = Vault.importSave(storage, emptyBackup);
+  assert.deepEqual(result.imported, []);
+  assert.equal(storage.getItem('sanrioLifeCore_v2'), null);
+  assert.equal(storage.getItem('sanrioWorldSave'), null);
+  assert.equal(storage.getItem('unrelated'), null);
+});
