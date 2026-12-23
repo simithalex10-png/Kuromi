@@ -22,7 +22,7 @@ function load(){
 }
 let state=load();const listeners=new Set();
 const clone=()=>JSON.parse(JSON.stringify(state));
-function progress(source=state){const level=finiteInt(source.level,1,1,100000),total=finiteInt(source.xp,0,0,100000000),floor=(level-1)*level*50,required=level*100,current=Math.min(required,Math.max(0,total-floor));return {level,total,current,required,percent:Math.round(current/required*100)}}
+function progress(source=state){const level=finiteInt(source.level,1,1,100000),total=finiteInt(source.xp,0,0,100000000),floor=(level-1)*100,required=100,current=Math.min(required,Math.max(0,total-floor));return {level,total,current,required,percent:Math.round(current/required*100)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){console.warn('Falha ao salvar Sanrio Life',e);return false}}
 function emit(type){const persisted=save();const snapshot=clone();listeners.forEach(fn=>{try{fn(snapshot)}catch(e){console.error('Erro em um observador Sanrio Life',e)}});try{document.dispatchEvent(new CustomEvent('sanrio:life',{detail:{type,state:snapshot,persisted}}))}catch(e){console.warn('Evento Sanrio Life indisponível',e)}return persisted}
 function xp(n){const amount=finiteInt(n,0,0,1000000);if(!amount)return;state.xp+=amount;while(state.level<100000&&state.xp>=state.level*100)state.level++;emit('xp')}
