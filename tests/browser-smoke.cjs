@@ -100,11 +100,12 @@ function serve(){
   await page.waitForFunction(()=>!!window.SanrioExploration,null,{timeout:5000});
   await page.evaluate(()=>SanrioExploration.enter());
   await page.waitForFunction(()=>document.getElementById('sanrio-explore-hud')?.classList.contains('active'),null,{timeout:3000});
-  const explorationStart=await page.evaluate(()=>({active:SanrioExploration.active,player:!!SanrioExploration.player,joystick:!!document.getElementById('ex-stick'),starsCounter:!!document.getElementById('ex-stars'),interactDisabled:document.getElementById('ex-interact').disabled}));
+  const explorationStart=await page.evaluate(()=>({active:SanrioExploration.active,player:!!SanrioExploration.player,joystick:!!document.getElementById('ex-stick'),starsCounter:!!document.getElementById('ex-stars'),remainingStars:SanrioExploration.remainingStars,interactDisabled:document.getElementById('ex-interact').disabled}));
   assert.equal(explorationStart.active,true,'Modo de exploração não iniciou');
   assert.equal(explorationStart.player,true,'Avatar provisório não foi criado');
   assert.equal(explorationStart.joystick,true,'Joystick móvel não foi criado');
    assert.equal(explorationStart.starsCounter,true,'Contador de estrelas não foi criado');
+  assert.equal(explorationStart.remainingStars,8,'A exploração não começou com oito estrelas disponíveis');
   await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'w',bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'d',bubbles:true,cancelable:true}))});
   await page.waitForFunction(()=>SanrioExploration.player.position.x>0&&SanrioExploration.player.position.z<3.55,null,{timeout:3000});
   await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key:'d',bubbles:true}))});
