@@ -104,7 +104,9 @@ function serve(){
   assert.equal(explorationStart.active,true,'Modo de exploração não iniciou');
   assert.equal(explorationStart.player,true,'Avatar provisório não foi criado');
   assert.equal(explorationStart.joystick,true,'Joystick móvel não foi criado');
-  await page.keyboard.down('w');await page.keyboard.down('d');await page.waitForTimeout(450);await page.keyboard.up('w');await page.keyboard.up('d');
+  await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'w',bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'d',bubbles:true,cancelable:true}))});
+  await page.waitForFunction(()=>SanrioExploration.player.position.x>0&&SanrioExploration.player.position.z<3.55,null,{timeout:3000});
+  await page.evaluate(()=>{document.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key:'d',bubbles:true}))});
   const moved=await page.evaluate(()=>({x:SanrioExploration.player.position.x,z:SanrioExploration.player.position.z}));
   assert.ok(moved.x>0&&moved.z<3.55,'Controles de teclado não moveram o personagem diagonalmente: '+JSON.stringify(moved));
   await page.evaluate(()=>SanrioExploration.player.position.set(0,0,-2.35));
@@ -195,9 +197,35 @@ function serve(){
   }
   await page.locator('#sl-cafe-start').click();
   assert.ok(await page.locator('#sl-game-stage [data-cafe]').count()>0,'Cafeteria não iniciou');
+  await page.locator('#sl-game-stage [data-cafe]').first().evaluate(button=>{
+   const title=document.querySelector('#sl-game-stage h3').textContent;
+   const expected=title.includes('geleia')?'🍓':title.includes('chocolate')?'🍫':'🍰';
+   const wrong=[...document.querySelectorAll('#sl-game-stage [data-cafe]')].find(item=>item.dataset.cafe!==expected);
+   wrong.click();
+  });
+  assert.ok(await page.locator('#sl-game-stage #sl-cafe-start').isVisible(),'Erro da cafeteria não ofereceu nova tentativa');
+  await page.locator('#sl-game-stage #sl-cafe-start').click();
+  assert.equal(await page.locator('#sl-game-stage [data-cafe]').count(),3,'Botão de nova tentativa da cafeteria não reiniciou o pedido');
+  await page.locator('#sl-game-stage [data-cafe]').first().evaluate(button=>{
+   const title=document.querySelector('#sl-game-stage h3').textContent;
+   const expected=title.includes('geleia')?'🍓':title.includes('chocolate')?'🍫':'🍰';
+   document.querySelector('#sl-game-stage [data-cafe="'+expected+'"]')?.click();
+  });
+  assert.match(await page.locator('#sl-game-stage').textContent(),/Pedido perfeito/,'Resposta correta da cafeteria não concluiu o desafio');
   await page.locator('#sl-rhythm-start').click();
+  const failedSequence=(await page.locator('#sl-game-stage .sl-rhythm-seq').textContent()).trim().split('　');
   await page.locator('#sl-rhythm-ready').click();
   assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
+  const wrongSymbol=['💗','⭐','🌙'].find(symbol=>symbol!==failedSequence[0]);
+  await page.locator('#sl-game-stage [data-rhythm="'+wrongSymbol+'"]').click();
+  assert.ok(await page.locator('#sl-game-stage #sl-rhythm-start').isVisible(),'Erro de ritmo não ofereceu reinício');
+  await page.locator('#sl-game-stage #sl-rhythm-start').click();
+  assert.ok(await page.locator('#sl-game-stage .sl-rhythm-seq').isVisible(),'Botão de reinício do ritmo não iniciou nova sequência');
+  const rhythmSequence=(await page.locator('#sl-game-stage .sl-rhythm-seq').textContent()).trim().split('　');
+  await page.locator('#sl-rhythm-ready').click();
+  assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo reiniciado não avançou para a etapa de repetição');
+  for(const symbol of rhythmSequence) await page.locator('#sl-game-stage [data-rhythm="'+symbol+'"]').click();
+  assert.match(await page.locator('#sl-game-stage').textContent(),/Ritmo perfeito/,'Sequência correta não concluiu o minijogo');
   await page.locator('#sl-fashion-start').click();
   assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
   await page.locator('[data-life-tab="photo"]').click();
