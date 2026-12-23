@@ -195,9 +195,28 @@ function serve(){
   }
   await page.locator('#sl-cafe-start').click();
   assert.ok(await page.locator('#sl-game-stage [data-cafe]').count()>0,'Cafeteria não iniciou');
+  await page.locator('#sl-game-stage [data-cafe]').first().evaluate(button=>{
+   const title=document.querySelector('#sl-game-stage h3').textContent;
+   const expected=title.includes('geleia')?'🍓':title.includes('chocolate')?'🍫':'🍰';
+   const wrong=[...document.querySelectorAll('#sl-game-stage [data-cafe]')].find(item=>item.dataset.cafe!==expected);
+   wrong.click();
+  });
+  assert.ok(await page.locator('#sl-game-stage #sl-cafe-start').isVisible(),'Erro da cafeteria não ofereceu nova tentativa');
+  await page.locator('#sl-game-stage #sl-cafe-start').click();
+  assert.equal(await page.locator('#sl-game-stage [data-cafe]').count(),3,'Botão de nova tentativa da cafeteria não reiniciou o pedido');
   await page.locator('#sl-rhythm-start').click();
   await page.locator('#sl-rhythm-ready').click();
   assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo não iniciou');
+  await page.locator('#sl-game-stage [data-rhythm]').first().evaluate(button=>{
+   const first=document.querySelector('.sl-rhythm-seq').textContent.trim().split(/\\s+/)[0];
+   const wrong=[...document.querySelectorAll('#sl-game-stage [data-rhythm]')].find(item=>item.dataset.rhythm!==first);
+   wrong.click();
+  });
+  assert.ok(await page.locator('#sl-game-stage #sl-rhythm-start').isVisible(),'Erro de ritmo não ofereceu reinício');
+  await page.locator('#sl-game-stage #sl-rhythm-start').click();
+  assert.ok(await page.locator('#sl-game-stage .sl-rhythm-seq').isVisible(),'Botão de reinício do ritmo não iniciou nova sequência');
+  await page.locator('#sl-rhythm-ready').click();
+  assert.equal(await page.locator('#sl-game-stage [data-rhythm]').count(),3,'Ritmo reiniciado não avançou para a etapa de repetição');
   await page.locator('#sl-fashion-start').click();
   assert.equal(await page.locator('#sl-game-stage [data-fashion]').count(),3,'Desfile não iniciou');
   await page.locator('[data-life-tab="photo"]').click();
