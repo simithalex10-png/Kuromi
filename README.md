@@ -21,6 +21,14 @@ As ilustrações 2D usadas pelo site são carregadas dos endereços públicos de
 
 Os personagens e marcas pertencem aos respectivos titulares. O repositório não concede licença para uso comercial ou redistribuição das imagens oficiais.
 
+## Documentação técnica
+
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Auditoria técnica](docs/AUDIT.md)
+- [Plano de recuperação](docs/RECOVERY_PLAN.md)
+- [Status de desenvolvimento](docs/DEVELOPMENT_STATUS.md)
+- [Changelog](docs/CHANGELOG.md)
+
 ## Executar localmente
 
 Com Node.js instalado, na raiz do repositório:
