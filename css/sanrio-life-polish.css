@@ -185,3 +185,21 @@ footer{padding-bottom:calc(105px + var(--sl-safe-bottom))}
   background:none!important;
   filter:none!important;
 }
+
+
+/* Remove the decorative halo injected by sanrio-redesign.css on the character poster.
+   Keep the actual artwork untouched and fully visible on narrow screens. */
+#home .hero #duo.duo::before,
+#home .hero #duo.duo::after,
+#home .hero #duo .friend-aura{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  opacity:0!important;
+  background:none!important;
+  filter:none!important;
+}
+#home .hero #duo.duo img.duo-poster{
+  object-fit:contain!important;
+  object-position:center!important;
+}
