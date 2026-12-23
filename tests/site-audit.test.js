@@ -98,10 +98,12 @@ test('personagens 3D têm detalhes próprios e animação de interação',()=>{
 });
 
 
-test('estúdio de memórias comprime a foto e informa o resultado do salvamento',()=>{
- assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/toDataURL\('image\/jpeg',\.78\)/);
- assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/id="sl-photo-status"[^>]*aria-live="polite"/);
- assert.match(fs.readFileSync('js/sanrio-core.js','utf8'),/photo-rollback/);
+test('estúdio de memórias comprime a foto e usa rollback transacional no estado central',()=>{
+ const core=fs.readFileSync('js/sanrio-core.js','utf8');
+ assert.match(core,/toDataURL\('image\/jpeg',\.78\)/);
+ assert.match(core,/id="sl-photo-status"[^>]*aria-live="polite"/);
+ assert.match(core,/if\(!persisted\)state=JSON\.parse\(JSON\.stringify\(lastPersistedState\)\)/);
+ assert.match(core,/return emit\('photo'\)/);
 });
 
 
