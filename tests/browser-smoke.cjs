@@ -108,7 +108,10 @@ function serve(){
   const moved=await page.evaluate(()=>({x:SanrioExploration.player.position.x,z:SanrioExploration.player.position.z}));
   assert.ok(moved.x>0&&moved.z<3.55,'Controles de teclado não moveram o personagem diagonalmente: '+JSON.stringify(moved));
   await page.evaluate(()=>SanrioExploration.player.position.set(0,0,-2.35));
-  await page.waitForTimeout(100);
+  await page.waitForFunction(()=>SanrioExploration.nearby?.id==='kuromi'&&!document.getElementById('ex-interact').disabled,null,{timeout:3000}).catch(async()=>{
+   const state=await page.evaluate(()=>({active:SanrioExploration.active,position:{x:SanrioExploration.player?.position.x,z:SanrioExploration.player?.position.z},nearby:SanrioExploration.nearby,buttonDisabled:document.getElementById('ex-interact')?.disabled,lastUpdateAt:SanrioExploration.lastUpdateAt,frame:SanrioExploration.frame,keys:SanrioExploration.keys}));
+   throw new Error('Proximidade não atualizou: '+JSON.stringify(state));
+  });
   assert.equal(await page.locator('#ex-interact').isEnabled(),true,'Interação por proximidade não foi ativada');
   await page.locator('#ex-interact').click();
   const friendshipAfterTalk=await page.evaluate(()=>SanrioLife.getState().friendship.kuromi);

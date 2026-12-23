@@ -92,3 +92,23 @@ test('XP progress reflects the current level threshold instead of using a fixed 
  api.addXp(150);
  assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:5,total:450,current:50,required:100,percent:50});
 });
+
+
+test('reward claims are idempotent and persist in the central player state',()=>{
+ const {api,values}=boot();
+ assert.equal(api.claimReward('exploration-friend-kitty'),true);
+ assert.equal(api.claimReward('exploration-friend-kitty'),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState().claimedRewards)),['exploration-friend-kitty']);
+ const restored=boot({sanrioLifeCore_v2:values.get('sanrioLifeCore_v2')});
+ assert.equal(restored.api.claimReward('exploration-friend-kitty'),false);
+ assert.equal(restored.api.claimReward('exploration-friend-kuromi'),true);
+});
+
+test('reward claims reject invalid identifiers and roll back when storage fails',()=>{
+ const {api,localStorage}=boot();
+ assert.equal(api.claimReward(''),false);
+ assert.equal(api.claimReward('x'.repeat(121)),false);
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.claimReward('unique-reward'),false);
+ assert.equal(api.getState().claimedRewards.length,0);
+});
