@@ -99,6 +99,17 @@ function serve(){
   }else assert.match(three.status,/biblioteca 3D|carregar/i,'Sem Three.js, a tela não informou a indisponibilidade.');
   await page.locator('[data-studio-tab="particles"]').click();
   await page.context().grantPermissions(['camera'],{origin:'http://127.0.0.1:4173'});
+  const cameraRace=await page.evaluate(async()=>{
+   const media=navigator.mediaDevices,original=media.getUserMedia;let calls=0;
+   Object.defineProperty(media,'getUserMedia',{configurable:true,value:()=>{calls++;return new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error('simulated permission denial'),{name:'NotAllowedError'})),140))}});
+   void window.startParticles();void window.startParticles();
+   await new Promise(resolve=>setTimeout(resolve,35));const during=calls;
+   await new Promise(resolve=>setTimeout(resolve,170));
+   Object.defineProperty(media,'getUserMedia',{configurable:true,value:original});
+   return {during,calls};
+  });
+  assert.equal(cameraRace.during,1,'Inicializações simultâneas solicitaram mais de um stream de câmera');
+  assert.equal(cameraRace.calls,1,'A segunda tentativa duplicou getUserMedia');
   await page.locator('#cameraStart').click();
   await page.waitForFunction(()=>document.getElementById('particleVideo')?.videoWidth>0,null,{timeout:10000});
   await page.locator('#cameraStop').click();
