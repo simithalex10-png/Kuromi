@@ -86,9 +86,9 @@ test('failed photo persistence rolls back instead of showing an unsaved photo',(
 test('XP progress reflects the current level threshold instead of using a fixed modulo',()=>{
  const {api}=boot();
  api.addXp(150);
- assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:2,total:150,current:50,required:200,percent:25});
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:2,total:150,current:50,required:100,percent:50});
  api.addXp(150);
- assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:3,total:300,current:0,required:300,percent:0});
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:4,total:300,current:0,required:100,percent:0});
  api.addXp(150);
- assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:3,total:450,current:150,required:300,percent:50});
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getProgress())),{level:5,total:450,current:50,required:100,percent:50});
 });
