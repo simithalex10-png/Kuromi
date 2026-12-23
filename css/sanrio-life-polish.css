@@ -175,3 +175,13 @@ footer{padding-bottom:calc(105px + var(--sl-safe-bottom))}
     scroll-behavior:auto!important;
   }
 }
+
+/* Remove the legacy parent-hero bubbles; they were outside #duo and escaped its earlier fix. */
+#home > .hero::before,
+#home > .hero::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  background:none!important;
+  filter:none!important;
+}
