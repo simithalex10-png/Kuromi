@@ -29,3 +29,9 @@ test('exploration controller exposes a non-official avatar fallback marker in so
  assert.match(source,/Avatar provisório/);
  assert.match(source,/userData\.fallback=true/);
 });
+
+test('exploration exposes matching dialogue entries for all five 3D friends',()=>{
+ const source=fs.readFileSync('js/sanrio-exploration.js','utf8');
+ for(const id of ['kitty','melody','kuromi','cinnamoroll','pompompurin']) assert.ok(source.includes("id:'"+id+"'"), 'missing exploration id '+id);
+ for(const name of ['Hello Kitty','My Melody','Kuromi','Cinnamoroll','Pompompurin']) assert.ok(source.includes("name:'"+name+"'"), 'missing dialogue for '+name);
+});
