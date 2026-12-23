@@ -10,7 +10,7 @@
 | Missões diárias | Parcial | Conjunto limitado de missões |
 | Inventário | Parcial | Estrutura e itens básicos, sem catálogo amplo |
 | Economia | Parcial | Moedas e recompensas; loja geral não comprovada |
-| Arcade | Parcial | Três desafios simples; correção de retry em PR #19 |
+| Arcade | Parcial | Três desafios simples; retry e conclusão de rodadas validados no Chromium móvel |
 | Ateliê 3D | Implementado | Cena procedural, cinco personagens e interação de aceno |
 | Exploração 3D | Parcial | Praça em terceira pessoa; avatar provisório |
 | Diálogos e amizade NPC | Parcial | Diálogo inicial e recompensa única por personagem |
