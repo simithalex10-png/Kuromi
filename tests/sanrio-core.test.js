@@ -188,3 +188,11 @@ test('NPC friendship, quest reward and claim ledger roll back together when stor
  assert.equal(api.claimReward('exploration-friend-melody',{friendship:{melody:2},quest:'make-friend'}),false);
  assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
 });
+
+
+test('NPC reward rejects negative friendship amounts without mutating state',()=>{
+ const {api}=boot();
+ const before=api.getState();
+ assert.equal(api.claimReward('negative-friendship',{friendship:{kitty:-1}}),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
+});
