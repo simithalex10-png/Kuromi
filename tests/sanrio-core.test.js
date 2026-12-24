@@ -155,3 +155,36 @@ test('reward claims reject invalid identifiers and roll back when storage fails'
  assert.equal(api.claimReward('unique-reward'),false);
  assert.equal(api.getState().claimedRewards.length,0);
 });
+
+
+test('NPC first-meeting reward atomically grants friendship and daily quest exactly once',()=>{
+ const {api,values}=boot();
+ assert.equal(api.claimReward('exploration-friend-kuromi',{friendship:{kuromi:2},quest:'make-friend'}),true);
+ const state=api.getState();
+ assert.equal(state.friendship.kuromi,2);
+ assert.equal(state.quests.daily.find(q=>q.id==='make-friend').done,true);
+ assert.equal(state.coins,135);
+ assert.equal(state.xp,15);
+ assert.equal(api.claimReward('exploration-friend-kuromi',{friendship:{kuromi:2},quest:'make-friend'}),false);
+ assert.equal(api.getState().friendship.kuromi,2);
+ assert.equal(api.getState().coins,135);
+ const restored=boot({sanrioLifeCore_v2:values.get('sanrioLifeCore_v2')});
+ assert.equal(restored.api.getState().friendship.kuromi,2);
+ assert.equal(restored.api.getState().quests.daily.find(q=>q.id==='make-friend').done,true);
+});
+
+test('NPC reward rejects unknown friendship and quest targets without mutating state',()=>{
+ const {api}=boot();
+ const before=api.getState();
+ assert.equal(api.claimReward('invalid-friend',{friendship:{unknown:2}}),false);
+ assert.equal(api.claimReward('invalid-quest',{friendship:{kitty:2},quest:'missing-quest'}),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
+});
+
+test('NPC friendship, quest reward and claim ledger roll back together when storage fails',()=>{
+ const {api,localStorage}=boot();
+ const before=api.getState();
+ localStorage.setItem=()=>{throw new Error('quota exceeded')};
+ assert.equal(api.claimReward('exploration-friend-melody',{friendship:{melody:2},quest:'make-friend'}),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(api.getState())),JSON.parse(JSON.stringify(before)));
+});
